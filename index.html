@@ -5140,10 +5140,12 @@ return;
   
 }  
   
+try{
 localStorage.setItem(DRAFT_KEY, JSON.stringify(record));
 restoreDraft();
 [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Order')?.click();
 window.scrollTo(0,0);
+}catch(e){alert('Error: '+e.message);}
 return;
   
 document.getElementById("dbListView")  
