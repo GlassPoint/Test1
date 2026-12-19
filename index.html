@@ -1,71 +1,57 @@
 <!DOCTYPE html>  <html lang="en">  
-<head>  
+<head>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 var SB_URL='https://ktebpqezyqcdufbslzyu.supabase.co';
 var SB_KEY='sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny';
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
-var ready=false,timer=null,lastUpd=null,uid=null;
+var ready=false,timer=null,lastUpd=null;
 var _set=localStorage.setItem.bind(localStorage);
 var _rem=localStorage.removeItem.bind(localStorage);
 function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')!==0)o[k]=localStorage.getItem(k);}return o;}
-function push(){if(!ready||!uid)return;clearTimeout(timer);timer=setTimeout(async function(){
- var r=await sb.from('user_state').upsert({user_id:uid,data:snap(),[STRIPPED] Date().toISOString()}).select('updated_at').single();
+function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(async function(){
+ var r=await sb.from('app_state').update({data:snap(),updated_at:new Date().toISOString()}).eq('id',1).select('updated_at').single();
  if(r.data)lastUpd=r.data.updated_at;
 },800);}
 localStorage.setItem=function(k,v){_set(k,v);if(String(k).indexOf('sb-')!==0)push();};
 localStorage.removeItem=function(k){_rem(k);push();};
 var box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;background:#061426;color:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;font-family:Arial;padding:20px;text-align:center';
-box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inaunganisha...</p></div>';
+box.innerHTML='<div><h2>JAVA GLASS</h2><p id="sbMsg">Inaunganisha...</p></div>';
 document.documentElement.appendChild(box);
 function showLogin(msg){
- box.innerHTML='<div style="width:100%;max-width:340px"><h2>JAVA GLASS</h2><p>'+(msg||'Ingia na credentials zako')+'</p>'+
+ box.innerHTML='<div style="width:100%;max-width:340px"><h2>JAVA GLASS</h2><p>'+(msg||'Ingia kuendelea ulipoishia')+'</p>'+
  '<input id="sbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
  '<input id="sbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
  '<button id="sbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
  document.getElementById('sbBtn').onclick=async function(){
-  var r=await sb.auth.signInWithPassword({email:document.getElementById('sbEmail').value.trim(),password:document.getElementById('sbPass').value});
+  var e=document.getElementById('sbEmail').value.trim();
+  var p=document.getElementById('sbPass').value;
+  var r=await sb.auth.signInWithPassword({email:e,password:p});
   if(r.error){showLogin('Imekosea: '+r.error.message);return;}
-  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';start();
- };
-}
-function buttons(){
- var d=document.createElement('div');
- d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:999998;display:flex;gap:6px;font-family:Arial';
- d.innerHTML='<button id="sbPw" style="padding:8px 10px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-size:12px">Badili Password</button>'+
- '<button id="sbOut" style="padding:8px 10px;border:0;border-radius:8px;background:#c53030;color:#fff;font-size:12px">Toka</button>';
- document.body.appendChild(d);
- document.getElementById('sbOut').onclick=async function(){await sb.auth.signOut();sessionStorage.removeItem('sbReloaded');location.reload();};
- document.getElementById('sbPw').onclick=async function(){
-  var p=prompt('Weka password mpya (angalau herufi 6)');if(!p)return;
-  var p2=prompt('Rudia password mpya');if(p!==p2){alert('Password hazifanani');return;}
-  var r=await sb.auth.updateUser({password:p});
-  alert(r.error?('Imekosea: '+r.error.message):'Password imebadilika. Mara nyingine tumia mpya.');
+  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
+  start();
  };
 }
 async function start(){
  var s=await sb.auth.getSession();
  if(!s.data.session){showLogin();return;}
- uid=s.data.session.user.id;
- if(localStorage.getItem('sb-last-user')&&localStorage.getItem('sb-last-user')!==uid){
-   Object.keys(snap()).forEach(function(k){_rem(k);});
- }
- _set('sb-last-user',uid);
- var r=await sb.from('user_state').select('data,updated_at').eq('user_id',uid).maybeSingle();
+ var r=await sb.from('app_state').select('data,updated_at').eq('id',1).single();
  if(r.error){box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+r.error.message+'</p></div>';return;}
- if(!r.data){ready=true;push();}
- else{
-   lastUpd=r.data.updated_at;var cloud=r.data.data||{},changed=false;
+ lastUpd=r.data.updated_at;
+ var cloud=r.data.data||{};
+ if(Object.keys(cloud).length===0){
+   ready=true;push();
+ }else{
+   var changed=false;
    Object.keys(cloud).forEach(function(k){if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}});
    ready=true;
    if(changed&&!sessionStorage.getItem('sbReloaded')){sessionStorage.setItem('sbReloaded','1');location.reload();return;}
  }
  box.remove();
- if(document.body)buttons();else document.addEventListener('DOMContentLoaded',buttons);
  setInterval(async function(){
-   var q=await sb.from('user_state').select('updated_at').eq('user_id',uid).maybeSingle();
+   var q=await sb.from('app_state').select('updated_at').eq('id',1).single();
    if(q.data&&lastUpd&&q.data.updated_at>lastUpd){sessionStorage.removeItem('sbReloaded');location.reload();}
  },15000);
 }
@@ -5154,9 +5140,11 @@ return;
   
 }  
   
-databaseEditingInvoice=clone(record);  
-  
-renderDatabaseEditor(databaseEditingInvoice);  
+localStorage.setItem(DRAFT_KEY, JSON.stringify(record));
+restoreDraft();
+[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Order')?.click();
+window.scrollTo(0,0);
+return;
   
 document.getElementById("dbListView")  
 .classList.add("hidden");  
