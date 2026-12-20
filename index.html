@@ -73,8 +73,8 @@ auth.onAuthStateChanged(function(user){
    var d=doc.data();lastUpd=d.updatedAt||0;sessionStorage.setItem('fbLast',lastUpd);
    var changed=applyCloud(d.data);
    ready=true;
-   if(changed){
-    sessionStorage.setItem('fbReloaded','1');location.reload();return;
+   if(changed&&sessionStorage.getItem('fbReloaded')!=String(lastUpd)){
+    sessionStorage.setItem('fbReloaded',String(lastUpd));location.reload();return;
    }
   }
   box.remove();
