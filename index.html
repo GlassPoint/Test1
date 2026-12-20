@@ -8854,5 +8854,79 @@ setInterval(function(){
   setTimeout(function(){location.reload();},1300);
  };
 },500);
+</script><script>
+/* ===== SYNC KAMILI PC <-> SIMU ===== */
+(function(){
+ var extraIds=["discountTypeOrder","discountInputOrder","discountTypeAcc","discountInputAcc","bulkDesc","bulkCount","bulkPrice","bulkRemark"];
+ function collectExtra(){
+  var o={};
+  extraIds.forEach(function(id){var e=document.getElementById(id);if(e)o[id]=e.value;});
+  var g=document.getElementById("glassOnlyMode"),a=document.getElementById("accessoryOnlyMode");
+  o.glassOnly=!!(g&&g.checked);o.accessoryOnly=!!(a&&a.checked);
+  return o;
+ }
+ function applyExtra(o){
+  if(!o)return;
+  extraIds.forEach(function(id){var e=document.getElementById(id);if(e&&o[id]!==undefined)e.value=o[id];});
+  var g=document.getElementById("glassOnlyMode"),a=document.getElementById("accessoryOnlyMode");
+  if(g)g.checked=!!o.glassOnly;
+  if(a)a.checked=!!o.accessoryOnly;
+  calculateTotals();
+ }
+ var origSave=window.saveDraft;
+ window.saveDraft=function(){
+  origSave();
+  try{
+   var raw=localStorage.getItem(DRAFT_KEY);
+   if(!raw)return;
+   var d=JSON.parse(raw);
+   d.extra=collectExtra();
+   localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
+  }catch(e){}
+ };
+ extraIds.concat(["glassOnlyMode","accessoryOnlyMode"]).forEach(function(id){
+  var e=document.getElementById(id);
+  if(e){e.addEventListener("input",scheduleDraftSave);e.addEventListener("change",scheduleDraftSave);}
+ });
+ setTimeout(function(){
+  try{
+   var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
+   if(d)applyExtra(d.extra);
+  }catch(e){}
+ },800);
+ function pushNow(){
+  try{
+   origSave();
+   var raw=localStorage.getItem(DRAFT_KEY);
+   if(raw){var d=JSON.parse(raw);d.extra=collectExtra();
+    localStorage.setItem(DRAFT_KEY,JSON.stringify(d));}
+   var token=null;
+   for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")>-1){
+     var s=JSON.parse(localStorage.getItem(k));
+     token=s.access_token||(s.currentSession&&s.currentSession.access_token);
+    }
+   }
+   if(!token)return;
+   var snap={};
+   for(var j=0;j<localStorage.length;j++){
+    var kk=localStorage.key(j);
+    if(kk&&kk.indexOf("sb-")!==0)snap[kk]=localStorage.getItem(kk);
+   }
+   fetch("https://ktebpqezyqcdufbslzyu.supabase.co/rest/v1/app_state?id=eq.1",{
+    method:"PATCH",keepalive:true,
+    headers:{"apikey":"sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny",
+     "Authorization":"Bearer "+token,
+     "Content-Type":"application/json","Prefer":"return=minimal"},
+    body:JSON.stringify({data:snap,updated_at:new Date().toISOString()})
+   });
+  }catch(e){}
+ }
+ window.addEventListener("pagehide",pushNow);
+ document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")pushNow();
+ });
+})();
 </script></body>  
 </html>
