@@ -8928,5 +8928,30 @@ setInterval(function(){
   if(document.visibilityState==="hidden")pushNow();
  });
 })();
+</script><script>
+/* ===== OFFLINE MODE - SUPABASE IKIDONDOKEA ===== */
+setTimeout(function(){
+ var hasSession=false;
+ for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i);
+  if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")>-1)hasSession=true;
+ }
+ if(!hasSession)return;
+ document.querySelectorAll("div").forEach(function(d){
+  if(d.style.position==="fixed"&&d.style.zIndex==="999999"&&
+     d.textContent.indexOf("JAVA GLASS")>-1){
+   d.remove();
+   var bar=document.createElement("div");
+   bar.textContent="⚠️ OFFLINE MODE - Unafanya kazi na data ya kifaa hiki. Internet ikirudi itasync.";
+   bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99997;background:#f59342;color:#111;font-weight:900;font-size:12px;text-align:center;padding:8px";
+   document.body.appendChild(bar);
+   setTimeout(function(){bar.remove();},6000);
+  }
+ });
+},6000);
+window.addEventListener("online",function(){
+ try{localStorage.setItem("JG_ONLINE_PING",String(Date.now()));}catch(e){}
+ if(typeof toast==="function")toast("🌐 Internet imerudi, inasync...");
+});
 </script></body>  
 </html>
