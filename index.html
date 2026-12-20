@@ -8837,5 +8837,22 @@ function initDbFullBtn(){
  last.insertBefore(btn,last.firstChild);
 }
 setTimeout(function(){initDbFullBtn();showRestoreBtn();},700);
+</script><script>
+/* ===== FIX RESTORE ORDER ===== */
+setInterval(function(){
+ var b=document.getElementById("restoreOrderBtn");
+ if(!b||b.dataset.fixed)return;
+ b.dataset.fixed="1";
+ b.onclick=function(){
+  if(!confirm("Rudisha order uliyokuwa unaendelea nayo? Hakikisha ume-Generate hii ya DB kwanza."))return;
+  var bak=localStorage.getItem("JG_BACKUP_DRAFT");
+  if(!bak){alert("Hakuna order iliyohifadhiwa.");return;}
+  restoringDraft=true;
+  localStorage.setItem(DRAFT_KEY,bak);
+  localStorage.removeItem("JG_BACKUP_DRAFT");
+  b.textContent="⏳ INARUDISHA...";
+  setTimeout(function(){location.reload();},1300);
+ };
+},500);
 </script></body>  
 </html>
