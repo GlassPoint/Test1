@@ -8718,5 +8718,124 @@ function initDbBulkUI(){
 }
 document.addEventListener("DOMContentLoaded",initDbBulkUI);
 setTimeout(initDbBulkUI,600);
+</script><script>
+/* ===== DB FULL EDITOR (format ya nje) ===== */
+function stripGlassSuffix(d){
+ d=String(d||"").trim();
+ var changed=true;
+ while(changed){
+  changed=false;
+  [" Tempered"," Non-Tempered"," Polish"," Cut"].forEach(function(s){
+   if(d.toLowerCase().endsWith(s.toLowerCase())){d=d.slice(0,-s.length).trim();changed=true;}
+  });
+ }
+ return d;
+}
+function openDbInFullEditor(){
+ var data=collectDatabaseEditedRecord();
+ if(!data)return;
+ if(!confirm("FUNGUA KWENYE FULL EDITOR?\n\nInvoice: "+data.invoiceNo+"\nOrder unayoendelea nayo itahifadhiwa pembeni, hutaipoteza."))return;
+ try{
+  var cur=localStorage.getItem(DRAFT_KEY);
+  if(cur)localStorage.setItem("JG_BACKUP_DRAFT",cur);
+ }catch(e){}
+ closeDatabase();
+ document.getElementById("customerName").value=data.customerName||"";
+ document.getElementById("customerID").value=data.customerID||"";
+ document.getElementById("invoiceNo").value=data.invoiceNo||"";
+ currentInvoiceNo=data.invoiceNo||null;
+ document.getElementById("countryCode").value=data.countryCode||"+255";
+ document.getElementById("customerPhone").value=data.customerPhone||"";
+ document.getElementById("customerTIN").value=data.customerTIN||"";
+ document.getElementById("sellerTIN").value=data.sellerTIN||"";
+ document.getElementById("customerAddress").value=data.customerAddress||"";
+ document.getElementById("workDays").value=data.workingDays||"";
+ document.getElementById("orderBody").innerHTML="";
+ document.getElementById("extraRows").innerHTML="";
+ document.getElementById("accessoryRows").innerHTML="";
+ document.getElementById("dbEditGlassBody").innerHTML="";
+ document.getElementById("dbEditExtras").innerHTML="";
+ document.getElementById("dbEditAccessoriesBody").innerHTML="";
+ var glass=(data.glass||[]).slice().reverse();
+ if(!glass.length)addGlass("Tempered",true);
+ glass.forEach(function(g){
+  var row=addGlass(g.type==="Non-Tempered"?"Non-Tempered":"Tempered",true);
+  row.querySelector(".description").value=stripGlassSuffix(g.description);
+  row.querySelector(".width").value=g.width||"";
+  row.querySelector(".height").value=g.height||"";
+  row.querySelector(".qty").value=g.qty||1;
+  row.querySelector(".remark").value=g.remark||"";
+  var desc=String(g.description||"");
+  var proc=g.process||(/polish$/i.test(desc)?"POLISH":/cut$/i.test(desc)?"CUT":null);
+  if(proc&&g.type==="Non-Tempered"){
+   applyGlassPrice(row);
+   var sel=row.querySelector(".nonTempProcess");
+   if(sel)sel.value=proc;
+  }
+  row.querySelector(".unitPrice").value=g.price||"";
+  row.dataset.manualPrice="1";
+ });
+ (data.extras||[]).forEach(function(x){
+  addExtra(x.description||"CUT OUT");
+  var rows=document.querySelectorAll("#extraRows .extra-row");
+  var r=rows[rows.length-1];
+  r.querySelector(".extraQty").value=x.qty||1;
+  r.querySelector(".extraPrice").value=x.price||0;
+ });
+ (data.accessories||[]).forEach(function(x){
+  addAccessory();
+  var rows=document.querySelectorAll("#accessoryRows .accessory-row");
+  var r=rows[rows.length-1];
+  r.querySelector(".accessoryDescription").value=x.description||"";
+  r.querySelector(".accessoryQty").value=x.qty||1;
+  r.querySelector(".accessoryPrice").value=x.price||0;
+ });
+ var dt=document.getElementById("discountTypeOrder");
+ var di=document.getElementById("discountInputOrder");
+ if(dt)dt.value="percent";
+ if(di)di.value=data.discountPercent||"";
+ var dat=document.getElementById("discountTypeAcc");
+ var dai=document.getElementById("discountInputAcc");
+ if(dat)dat.value="amount";
+ if(dai)dai.value=data.accessoryDiscount||"";
+ var go=document.getElementById("glassOnlyMode");
+ var ao=document.getElementById("accessoryOnlyMode");
+ if(go)go.checked=!!data.glassOnly;
+ if(ao)ao.checked=!!data.accessoryOnly;
+ updatePhonePreview();
+ calculateTotals();
+ saveDraft();
+ showRestoreBtn();
+ window.scrollTo({top:0,behavior:"smooth"});
+ toast("DB RECORD IMEFUNGUKA: "+data.invoiceNo+" - Generate ita-update record hii hii");
+}
+function showRestoreBtn(){
+ if(document.getElementById("restoreOrderBtn"))return;
+ if(!localStorage.getItem("JG_BACKUP_DRAFT"))return;
+ var b=document.createElement("button");
+ b.id="restoreOrderBtn";b.type="button";
+ b.textContent="↩ RESTORE ORDER YANGU";
+ b.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99998;background:#f59342;color:#111;padding:12px 14px;border-radius:24px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.4)";
+ b.onclick=function(){
+  if(!confirm("Rudisha order uliyokuwa unaendelea nayo? Hakikisha ume-Generate hii ya DB kwanza."))return;
+  var bak=localStorage.getItem("JG_BACKUP_DRAFT");
+  if(bak)localStorage.setItem(DRAFT_KEY,bak);
+  localStorage.removeItem("JG_BACKUP_DRAFT");
+  location.reload();
+ };
+ document.body.appendChild(b);
+}
+function initDbFullBtn(){
+ var view=document.getElementById("dbEditView");
+ if(!view||document.getElementById("dbFullBtn"))return;
+ var actions=view.querySelectorAll(".cp-actions");
+ var last=actions[actions.length-1];
+ var btn=document.createElement("button");
+ btn.id="dbFullBtn";btn.type="button";btn.className="btn-orange";
+ btn.textContent="✏️ OPEN FULL EDITOR (FORMAT YA NJE)";
+ btn.onclick=openDbInFullEditor;
+ last.insertBefore(btn,last.firstChild);
+}
+setTimeout(function(){initDbFullBtn();showRestoreBtn();},700);
 </script></body>  
 </html>
