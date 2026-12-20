@@ -5140,13 +5140,9 @@ return;
   
 }  
   
-try{
-localStorage.setItem(DRAFT_KEY, JSON.stringify(record));
-restoreDraft();
-[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Order')?.click();
-window.scrollTo(0,0);
-}catch(e){alert('Error: '+e.message);}
-return;
+databaseEditingInvoice=clone(record);  
+  
+renderDatabaseEditor(databaseEditingInvoice);  
   
 document.getElementById("dbListView")  
 .classList.add("hidden");  
@@ -8633,5 +8629,94 @@ function fixAllQtyTotals(){
     menu.style.display='block';
   });
 })();
+</script><script>
+/* ===== DB BULK + DB PRINT ===== */
+function dbBulkPrice(type,desc,manual){
+ if(manual!=="")return Number(manual)||0;
+ var key=desc.trim().toLowerCase();
+ if(type==="Tempered"){
+  var t=settings.tempered.find(function(x){return String(x[0]).trim().toLowerCase()===key;});
+  return t?num(t[1]):0;
+ }
+ var n=settings.nonTempered.find(function(x){return String(x[0]).trim().toLowerCase()===key;});
+ if(!n)return 0;
+ if(type==="Polish")return num(n[2]);
+ if(type==="Cut")return num(n[1]);
+ return num(n[1])+num(n[2]);
+}
+function addDbGlassBulk(kind){
+ var desc=document.getElementById("dbBulkDesc").value.trim();
+ var count=parseInt(document.getElementById("dbBulkCount").value)||1;
+ if(count<1)count=1; if(count>100)count=100;
+ var manual=document.getElementById("dbBulkPrice").value.trim();
+ var type=(kind==="Tempered"||kind==="Plain")?"Tempered":"Non-Tempered";
+ var price=dbBulkPrice(kind,desc,manual);
+ var fullDesc=desc;
+ if(desc){
+  if(kind==="Tempered"&&!/tempered$/i.test(desc))fullDesc=desc+" Tempered";
+  if(kind==="Polish"&&!/polish$/i.test(desc))fullDesc=desc+" Polish";
+  if(kind==="Cut"&&!/cut$/i.test(desc))fullDesc=desc+" Cut";
+  if(kind==="Non-Tempered"&&!/non-tempered$/i.test(desc))fullDesc=desc+" Non-Tempered";
+ }
+ for(var i=0;i<count;i++){
+  dbEditorAddGlass(type,{description:fullDesc,width:0,height:0,qty:1,price:price,remark:""});
+ }
+ calculateDatabaseEditorTotals();
+ toast("DB BULK: "+count+" rows zimeongezwa");
+ var rows=document.querySelectorAll("#dbEditGlassBody tr");
+ var last=rows[rows.length-count];
+ if(last)last.querySelector(".dbGlassWidth").focus();
+}
+function printDatabaseRecord(){
+ saveDatabaseEditedRecord();
+ var g=document.getElementById("orderGrandTotal");
+ var a=document.getElementById("accessorySubtotal");
+ var oldG=g?g.textContent:"", oldA=a?a.textContent:"";
+ if(g)g.textContent="0.00";
+ if(a)a.textContent="0.00";
+ previewDatabaseRecordInvoice();
+ setTimeout(function(){
+  printInvoice();
+  setTimeout(function(){
+   if(g)g.textContent=oldG;
+   if(a)a.textContent=oldA;
+   calculateTotals();
+  },500);
+ },600);
+}
+function initDbBulkUI(){
+ if(document.getElementById("dbBulkBox"))return;
+ var body=document.getElementById("dbEditGlassBody");
+ if(!body)return;
+ var editor=body.closest(".db-editor");
+ var box=document.createElement("div");
+ box.id="dbBulkBox";
+ box.style.cssText="background:#fff;border-radius:14px;padding:14px;margin:10px 0;color:#111";
+ box.innerHTML=
+ '<div style="font-weight:900;color:#0A2342;margin-bottom:8px">💎 BULK GLASS ORDER - DATABASE</div>'+
+ '<label style="color:#555">Name / Description</label>'+
+ '<input id="dbBulkDesc" placeholder="Type Glass: 4mm Clear Glass" style="margin-bottom:8px">'+
+ '<div style="display:flex;gap:8px"><div style="flex:1"><label style="color:#555">Count</label><input id="dbBulkCount" type="number" value="10" min="1" max="100"></div>'+
+ '<div style="flex:1"><label style="color:#555">Price (optional)</label><input id="dbBulkPrice" type="number" placeholder="Price"></div></div>'+
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+
+ '<button type="button" onclick="addDbGlassBulk(\'Plain\')">+ PLAIN BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Tempered\')">+ TEMPERED BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Non-Tempered\')">+ NON-TEMPERED BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Polish\')">+ POLISH BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Cut\')">+ CUT BULK</button></div>'+
+ '<div style="font-size:10px;color:#666;margin-top:6px">Price ukiacha wazi, inachukua ya Control Panel. Ukijaza, inatumia yako.</div>';
+ var wrap=editor.querySelector(".table-wrap");
+ editor.insertBefore(box,wrap);
+ var view=document.getElementById("dbEditView");
+ var actions=view.querySelectorAll(".cp-actions");
+ var last=actions[actions.length-1];
+ var btn=document.createElement("button");
+ btn.type="button";btn.className="btn-green";
+ btn.textContent="🖨️ SAVE + PRINT INVOICE";
+ btn.onclick=printDatabaseRecord;
+ last.appendChild(btn);
+}
+document.addEventListener("DOMContentLoaded",initDbBulkUI);
+setTimeout(initDbBulkUI,600);
 </script></body>  
 </html>
