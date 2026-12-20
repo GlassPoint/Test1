@@ -1,61 +1,94 @@
 <!DOCTYPE html>  <html lang="en">  
 <head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-var SB_URL='https://ktebpqezyqcdufbslzyu.supabase.co';
-var SB_KEY='sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny';
-var sb=window.supabase.createClient(SB_URL,SB_KEY);
-var ready=false,timer=null,lastUpd=null;
+firebase.initializeApp({
+ apiKey:"AIzaSyB4LwsoDZULSzUqS36mzvKaiCnkQnFLJww",
+ authDomain:"java-glass.firebaseapp.com",
+ projectId:"java-glass",
+ storageBucket:"java-glass.firebasestorage.app",
+ messagingSenderId:"761162310426",
+ appId:"1:761162310426:web:fab63fbd69854c633a02a3"
+});
+var auth=firebase.auth(),db=firebase.firestore();
+var ref=db.collection('app_state').doc('main');
+var ready=false,timer=null,lastUpd=Number(sessionStorage.getItem('fbLast')||0);
+var me=sessionStorage.getItem('fbMe');
+if(!me){me=Math.random().toString(36).slice(2);sessionStorage.setItem('fbMe',me);}
 var _set=localStorage.setItem.bind(localStorage);
 var _rem=localStorage.removeItem.bind(localStorage);
-function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')!==0)o[k]=localStorage.getItem(k);}return o;}
-function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(async function(){
- var r=await sb.from('app_state').update({data:snap(),updated_at:new Date().toISOString()}).eq('id',1).select('updated_at').single();
- if(r.data)lastUpd=r.data.updated_at;
-},800);}
-localStorage.setItem=function(k,v){_set(k,v);if(String(k).indexOf('sb-')!==0)push();};
-localStorage.removeItem=function(k){_rem(k);push();};
+function mine(k){return k&&k.indexOf('sb-')!==0&&k.indexOf('firebase:')!==0;}
+function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mine(k))o[k]=localStorage.getItem(k);}return o;}
+function pushNow(){
+ if(!ready||!auth.currentUser)return;
+ var now=Date.now();lastUpd=now;sessionStorage.setItem('fbLast',now);
+ ref.set({data:snap(),updatedAt:now,writer:me}).catch(function(e){console.warn(e);});
+}
+function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(pushNow,800);}
+window.__fbPush=pushNow;
+localStorage.setItem=function(k,v){_set(k,v);if(mine(String(k)))push();};
+localStorage.removeItem=function(k){_rem(k);if(mine(String(k)))push();};
 var box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;background:#061426;color:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;font-family:Arial;padding:20px;text-align:center';
-box.innerHTML='<div><h2>JAVA GLASS</h2><p id="sbMsg">Inaunganisha...</p></div>';
+box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inaunganisha...</p></div>';
 document.documentElement.appendChild(box);
+setTimeout(function(){
+ if(box.parentNode&&box.textContent.indexOf('INGIA')===-1&&localStorage.getItem('JG_ACTIVE_ORDER')){
+  box.remove();
+  var bar=document.createElement('div');
+  bar.textContent='⚠️ OFFLINE MODE - Internet ikirudi itasync.';
+  bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99997;background:#f59342;color:#111;font-weight:900;font-size:12px;text-align:center;padding:8px';
+  document.body.appendChild(bar);setTimeout(function(){bar.remove();},6000);
+ }
+},6000);
 function showLogin(msg){
  box.innerHTML='<div style="width:100%;max-width:340px"><h2>JAVA GLASS</h2><p>'+(msg||'Ingia kuendelea ulipoishia')+'</p>'+
- '<input id="sbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
- '<input id="sbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
- '<button id="sbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
- document.getElementById('sbBtn').onclick=async function(){
-  var e=document.getElementById('sbEmail').value.trim();
-  var p=document.getElementById('sbPass').value;
-  var r=await sb.auth.signInWithPassword({email:e,password:p});
-  if(r.error){showLogin('Imekosea: '+r.error.message);return;}
-  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
-  start();
+ '<input id="fbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<input id="fbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<button id="fbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
+ document.getElementById('fbBtn').onclick=function(){
+  var e=document.getElementById('fbEmail').value.trim();
+  var p=document.getElementById('fbPass').value;
+  auth.signInWithEmailAndPassword(e,p).catch(function(err){showLogin('Imekosea: '+err.message);});
  };
 }
-async function start(){
- var s=await sb.auth.getSession();
- if(!s.data.session){showLogin();return;}
- var r=await sb.from('app_state').select('data,updated_at').eq('id',1).single();
- if(r.error){box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+r.error.message+'</p></div>';return;}
- lastUpd=r.data.updated_at;
- var cloud=r.data.data||{};
- if(Object.keys(cloud).length===0){
-   ready=true;push();
- }else{
-   var changed=false;
-   Object.keys(cloud).forEach(function(k){if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}});
-   ready=true;
-   if(changed&&!sessionStorage.getItem('sbReloaded')){sessionStorage.setItem('sbReloaded','1');location.reload();return;}
- }
- box.remove();
- setInterval(async function(){
-   var q=await sb.from('app_state').select('updated_at').eq('id',1).single();
-   if(q.data&&lastUpd&&q.data.updated_at>lastUpd){sessionStorage.removeItem('sbReloaded');location.reload();}
- },15000);
+function applyCloud(cloud){
+ var changed=false;
+ Object.keys(cloud||{}).forEach(function(k){
+  if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}
+ });
+ return changed;
 }
-start();
+var started=false;
+auth.onAuthStateChanged(function(user){
+ if(!user){showLogin();return;}
+ if(started)return;started=true;
+ box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
+ ref.get().then(function(doc){
+  if(!doc.exists){ready=true;pushNow();}
+  else{
+   var d=doc.data();lastUpd=d.updatedAt||0;sessionStorage.setItem('fbLast',lastUpd);
+   var changed=applyCloud(d.data);
+   ready=true;
+   if(changed){
+    sessionStorage.setItem('fbReloaded','1');location.reload();return;
+   }
+  }
+  box.remove();
+  ref.onSnapshot(function(s){
+   if(!s.exists)return;
+   var d=s.data();
+   if(d.writer===me||!d.updatedAt||d.updatedAt<=lastUpd)return;
+   lastUpd=d.updatedAt;sessionStorage.setItem('fbLast',lastUpd);
+   if(applyCloud(d.data)){sessionStorage.removeItem('fbReloaded');location.reload();}
+  });
+ }).catch(function(e){
+  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+e.message+'</p></div>';
+ });
+});
 })();
 </script>
 <meta charset="UTF-8">  
@@ -8855,7 +8888,6 @@ setInterval(function(){
  };
 },500);
 </script><script>
-/* ===== SYNC KAMILI PC <-> SIMU ===== */
 (function(){
  var extraIds=["discountTypeOrder","discountInputOrder","discountTypeAcc","discountInputAcc","bulkDesc","bulkCount","bulkPrice","bulkRemark"];
  function collectExtra(){
@@ -8879,8 +8911,7 @@ setInterval(function(){
   try{
    var raw=localStorage.getItem(DRAFT_KEY);
    if(!raw)return;
-   var d=JSON.parse(raw);
-   d.extra=collectExtra();
+   var d=JSON.parse(raw);d.extra=collectExtra();
    localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
   }catch(e){}
  };
@@ -8889,69 +8920,16 @@ setInterval(function(){
   if(e){e.addEventListener("input",scheduleDraftSave);e.addEventListener("change",scheduleDraftSave);}
  });
  setTimeout(function(){
-  try{
-   var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
-   if(d)applyExtra(d.extra);
-  }catch(e){}
+  try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d)applyExtra(d.extra);}catch(e){}
  },800);
- function pushNow(){
-  try{
-   origSave();
-   var raw=localStorage.getItem(DRAFT_KEY);
-   if(raw){var d=JSON.parse(raw);d.extra=collectExtra();
-    localStorage.setItem(DRAFT_KEY,JSON.stringify(d));}
-   var token=null;
-   for(var i=0;i<localStorage.length;i++){
-    var k=localStorage.key(i);
-    if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")>-1){
-     var s=JSON.parse(localStorage.getItem(k));
-     token=s.access_token||(s.currentSession&&s.currentSession.access_token);
-    }
-   }
-   if(!token)return;
-   var snap={};
-   for(var j=0;j<localStorage.length;j++){
-    var kk=localStorage.key(j);
-    if(kk&&kk.indexOf("sb-")!==0)snap[kk]=localStorage.getItem(kk);
-   }
-   fetch("https://ktebpqezyqcdufbslzyu.supabase.co/rest/v1/app_state?id=eq.1",{
-    method:"PATCH",keepalive:true,
-    headers:{"apikey":"sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny",
-     "Authorization":"Bearer "+token,
-     "Content-Type":"application/json","Prefer":"return=minimal"},
-    body:JSON.stringify({data:snap,updated_at:new Date().toISOString()})
-   });
-  }catch(e){}
- }
+ function pushNow(){try{window.saveDraft();if(window.__fbPush)window.__fbPush();}catch(e){}}
  window.addEventListener("pagehide",pushNow);
  document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden")pushNow();
  });
-})();
-</script><script>
-/* ===== OFFLINE MODE - SUPABASE IKIDONDOKEA ===== */
-setTimeout(function(){
- var hasSession=false;
- for(var i=0;i<localStorage.length;i++){
-  var k=localStorage.key(i);
-  if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")>-1)hasSession=true;
- }
- if(!hasSession)return;
- document.querySelectorAll("div").forEach(function(d){
-  if(d.style.position==="fixed"&&d.style.zIndex==="999999"&&
-     d.textContent.indexOf("JAVA GLASS")>-1){
-   d.remove();
-   var bar=document.createElement("div");
-   bar.textContent="⚠️ OFFLINE MODE - Unafanya kazi na data ya kifaa hiki. Internet ikirudi itasync.";
-   bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99997;background:#f59342;color:#111;font-weight:900;font-size:12px;text-align:center;padding:8px";
-   document.body.appendChild(bar);
-   setTimeout(function(){bar.remove();},6000);
-  }
+ window.addEventListener("online",function(){
+  if(typeof toast==="function")toast("🌐 Internet imerudi, inasync...");
  });
-},6000);
-window.addEventListener("online",function(){
- try{localStorage.setItem("JG_ONLINE_PING",String(Date.now()));}catch(e){}
- if(typeof toast==="function")toast("🌐 Internet imerudi, inasync...");
-});
+})();
 </script></body>  
 </html>
