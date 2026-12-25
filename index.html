@@ -1,222 +1,203 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JAVA GLASS | Sales Dashboard</title>
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAVA GLASS Accessories</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#edf3f9;color:#10243a;font-family:Arial,sans-serif}
-header{padding:23px 16px;background:linear-gradient(120deg,#06152e,#1455a0);color:white}
-header h1{margin:0;font-size:26px;letter-spacing:1px}
-header p{margin:7px 0 0;color:#9fe9ff;font-size:12px;letter-spacing:2px}
-main{max-width:1000px;margin:auto;padding:14px}
-.panel{background:white;border:1px solid #dce5ef;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 5px 16px #06152e0b}
-h2{font-size:18px;margin:0 0 13px}
-textarea,input,select{font:inherit;border:1px solid #c8d7e6;border-radius:10px;padding:11px;width:100%;background:#fff;color:#10243a}
-textarea{min-height:135px;resize:vertical}
-label{font-size:12px;font-weight:700;display:block;margin:9px 0 5px}
-button{border:0;border-radius:11px;padding:12px 15px;background:#1455a0;color:white;font-weight:700;cursor:pointer;font-size:14px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.secondary{background:#e4edf7;color:#123b63}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.stat{padding:16px;border-radius:15px;background:#06152e;color:white}
-.stat:last-child{background:linear-gradient(130deg,#1455a0,#0089ad)}
-.stat small{color:#c8e4ff}
-.stat strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #dce5ef}
-th{background:#edf3f9}
-td input{padding:7px;min-width:65px}
-.scroll{overflow-x:auto}
-.total{display:flex;justify-content:space-between;padding:9px 0}
-.grand{font-size:19px;font-weight:bold;border-top:2px solid #1455a0;color:#1455a0}
-#status{font-size:13px;color:#1455a0;margin-top:9px}
-#printArea{display:none}
-@media print{
-body{background:white;color:black}
-header,main{display:none!important}
-#printArea{display:block}
-@page{size:A4;margin:14mm}
-}
-</style>
-</head>
-<body>
-<header><h1>JAVA GLASS</h1><p>PRIVATE SALES DASHBOARD</p></header>
-<main>
-<div class="panel">
-<h2>Incoming Customer Order</h2>
-<textarea id="raw" placeholder="Paste full WhatsApp order here..."></textarea>
-<div class="actions"><button onclick="loadOrder()">Load Order</button>
-<button class="secondary" onclick="clearOrder()">New Order</button></div>
-<div id="status"></div>
-</div>
-<div class="stats">
-<div class="stat"><small>Total Quantity</small><strong id="units">0</strong></div>
-<div class="stat"><small>Grand Total (TZS)</small><strong id="grand">0</strong></div>
-</div>
-<div class="panel">
-<h2>Proforma Details</h2>
-<label>Customer Name</label><input id="cust">
-<label>Phone</label><input id="tel">
-<label>Invoice Number</label><input id="inv">
-<label>Seller</label><input id="seller" placeholder="Seller name">
-<label>Date</label><input id="date" type="date">
-</div>
-<div class="panel">
-<h2>Order Items</h2>
-<div class="scroll">
-<table>
-<thead><tr><th>Code / Item</th><th>Qty</th><th>Unit TZS</th><th>Total</th><th></th></tr></thead>
-<tbody id="rows"></tbody>
-</table>
-</div>
-<label>Add product manually</label>
-<select id="pick"></select>
-<div class="actions"><button onclick="addItem()">Add Item</button></div>
-</div>
-<div class="panel">
-<h2>Pricing</h2>
-<div class="total"><span>Subtotal</span><b id="sub">0</b></div>
-<label>Discount (TZS)</label><input type="number" min="0" id="discount" value="0" oninput="totals()">
-<label>VAT (%) — 0 if not applicable</label><input type="number" min="0" max="100" id="vat" value="0" oninput="totals()">
-<div class="total"><span>VAT Amount</span><b id="vatAmount">0</b></div>
-<div class="total grand"><span>Grand Total</span><span id="final">0</span></div>
-<div class="actions">
-<button onclick="printInvoice()">Print / Save PDF</button>
-<button class="secondary" onclick="saveOrder()">Save Order</button>
-</div>
-</div>
-<div class="panel">
-<h2>Saved Orders</h2>
-<div id="history"></div>
-</div>
-</main>
-<div id="printArea"></div>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f1f5fa}
+header{background:linear-gradient(125deg,#06152e,#1455a0);color:#fff;padding:24px 18px}
+.brand{font-size:28px;font-weight:900;letter-spacing:2px}.sub{color:#8deaff;font-size:11px;letter-spacing:3px}
+main{max-width:1100px;margin:auto;padding:14px 12px 100px}
+input,textarea,button{font:inherit}input,textarea{padding:12px;border:1px solid #ccd8e4;border-radius:12px;width:100%}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-top:14px}
+.product{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #dce5ef}
+.art{height:180px;background:linear-gradient(135deg,#dce7f1,#fff);display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;overflow:hidden;font-size:50px}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info{padding:12px}.name{font-weight:800;min-height:38px}.variant{font-size:12px;color:#607287;margin:6px 0 12px}
+.step{display:flex;justify-content:space-between;align-items:center;background:#eef4fa;border-radius:12px;padding:4px}
+.step button{width:38px;height:36px;border:0;border-radius:9px;background:#dce9f5;font-size:21px;font-weight:800}
+.step button:last-child{background:#1455a0;color:#fff}
+footer{position:fixed;bottom:0;left:0;right:0;background:#06152e;color:#fff;padding:13px 16px;display:flex;justify-content:space-between}
+footer button,.primary{background:#20c5e8;border:0;padding:13px 18px;border-radius:12px;font-weight:800}
+dialog{border:0;border-radius:20px;width:min(94%,480px)}dialog::backdrop{background:#06152e99}
+#bigPhoto{width:100%;max-height:70vh;object-fit:contain}
+.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ddd}
+</style></head><body>
+<header><div class="brand">JAVA GLASS</div><div class="sub">PURE GLASS SOLUTIONS</div>
+<h1>Accessories Catalogue</h1></header>
+<main><input id="search" placeholder="Search accessories..."><div id="products"></div></main>
+<footer><div><b id="count">0</b> items</div><button onclick="openCart()">View Order</button></footer>
+<dialog id="photoBox"><h3 id="photoTitle"></h3><img id="bigPhoto">
+<p id="photoVariant"></p><button onclick="photoBox.close()">Close</button></dialog>
+<dialog id="cart"><h2>Order Details</h2><div id="cartLines"></div>
+<p><input id="customer" placeholder="Your full name"></p>
+<p><input id="phone" placeholder="Phone number"></p>
+<p><textarea id="notes" placeholder="Notes"></textarea></p>
+<button class="primary" style="width:100%" onclick="sendOrder()">Send to WhatsApp</button>
+<p id="message"></p><button onclick="cart.close()">Close</button></dialog>
 <script>
-// [company code, description, retail price, minimum price]
-// Private mapping: do not publish this file.
-const catalog={
-1:["22005-1","Bathroom Clip 304 Silver",25000,20000],
-2:["22005-2","Bathroom Clip Matt Black",30000,25000],
-3:["22009-1","Door Handle 32×600 Silver",30000,25000],
-4:["22009-2","Door Handle 32×600 Matt Black",35000,30000],
-5:["22012","Floor Spring Z-220C",100000,80000],
-6:["22021","Floor Spring Z-820",150000,120000],
-7:["22024-1","Door Lock D-131B Silver",30000,30000],
-8:["22024-2","Door Lock D-131B Matt Black",40000,35000],
-9:["22050","Glass Clamp Z-3181",15000,10000],
-10:["22022-2","Wall Clamp Matt Black",35000,30000],
-11:["22038","Door Handle Wooden",60000,50000],
-12:["22031","Glass Hanging Wheel Z-5012",60000,50000]
-};
-const $=id=>document.getElementById(id);
-const money=n=>Math.round(n).toLocaleString("en-US");
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let lines=[];
-function initInvoice(){
-const d=new Date(),p=n=>String(n).padStart(2,"0");
-const day=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
-$("date").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-let n=1;
-try{n=Number(localStorage.getItem("jgSeq"+day)||0)+1}catch(e){}
-$("inv").value=day+"-KH"+n;
-}
-function loadOrder(){
-const raw=$("raw").value;
-const match=raw.match(/ORDER-ID:\s*([0-9:,]+)/);
-if(!match){$("status").textContent="Order ID not found. Paste the full message.";return}
-const parsed=match[1].split(",").map(v=>v.split(":").map(Number));
-if(parsed.some(([id,q])=>!catalog[id]||!Number.isInteger(q)||q<1||q>10000)){
-$("status").textContent="Invalid product or quantity.";return}
-lines=parsed.map(([id,q])=>({id,q,price:catalog[id][2]}));
-$("cust").value=(raw.match(/^Customer:\s*(.*)$/m)||[])[1]||"";
-$("tel").value=(raw.match(/^Phone:\s*(.*)$/m)||[])[1]||"";
-$("discount").value=0;
-render();
-$("status").textContent="Order loaded successfully.";
-}
-function render(){
-$("rows").innerHTML=lines.map((l,i)=>`<tr>
-<td><b>${catalog[l.id][0]}</b><br>${esc(catalog[l.id][1])}<br><small>Minimum: ${money(catalog[l.id][3])}</small></td>
-<td><input type="number" min="1" value="${l.q}" oninput="edit(${i},'q',this.value)"></td>
-<td><input type="number" min="0" value="${l.price}" oninput="edit(${i},'price',this.value)"></td>
-<td id="line${i}">${money(l.q*l.price)}</td>
-<td><button class="secondary" onclick="removeItem(${i})">×</button></td>
-</tr>`).join("");
-totals();
-}
-function edit(i,key,v){
-lines[i][key]=Math.max(key==="q"?1:0,Number(v)||0);
-$("line"+i).textContent=money(lines[i].q*lines[i].price);totals();
-}
-function removeItem(i){lines.splice(i,1);render()}
-function addItem(){
-const id=Number($("pick").value);
-if(!catalog[id])return;
-lines.push({id,q:1,price:catalog[id][2]});render();
-}
-function totals(){
-const sub=lines.reduce((s,l)=>s+l.q*l.price,0);
-const discount=Math.min(sub,Math.max(0,Number($("discount").value)||0));
-const rate=Math.min(100,Math.max(0,Number($("vat").value)||0));
-const base=sub-discount,vat=Math.round(base*rate/100),grand=base+vat;
-$("units").textContent=lines.reduce((s,l)=>s+l.q,0);
-$("sub").textContent=money(sub);
-$("vatAmount").textContent=money(vat);
-$("grand").textContent=money(grand);
-$("final").textContent=money(grand);
-return {sub,discount,rate,vat,grand};
-}
-function clearOrder(){
-if(lines.length&&!confirm("Start a new order? Save the current order first if needed."))return;
-lines=[];$("raw").value="";$("cust").value="";$("tel").value="";
-$("discount").value=0;$("vat").value=0;$("status").textContent="";
-initInvoice();render();
-}
-function saveOrder(){
-if(!lines.length||!$("cust").value.trim()){alert("Enter customer and items.");return}
-const record={invoice:$("inv").value,customer:$("cust").value,phone:$("tel").value,seller:$("seller").value,date:$("date").value,lines,discount:$("discount").value,vat:$("vat").value,total:totals().grand};
-try{
-const hist=JSON.parse(localStorage.getItem("jgOrders")||"[]");
-const idx=hist.findIndex(x=>x.invoice===record.invoice);
-if(idx>=0)hist[idx]=record;else hist.unshift(record);
-localStorage.setItem("jgOrders",JSON.stringify(hist));
-const day=record.invoice.match(/^(\d{8})-KH(\d+)$/);
-if(day)localStorage.setItem("jgSeq"+day[1],Math.max(Number(localStorage.getItem("jgSeq"+day[1])||0),Number(day[2])));
-$("status").textContent="Order saved on this device.";historyList();
-}catch(e){alert("Storage unavailable. Print to PDF to keep a copy.")}
-}
-function historyList(){
-let hist=[];try{hist=JSON.parse(localStorage.getItem("jgOrders")||"[]")}catch(e){}
-$("history").innerHTML=hist.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #ddd"><b>${esc(r.invoice)}</b> · ${esc(r.customer)}<br>TZS ${money(r.total)} <button class="secondary" onclick="restore(${i})">Open</button></div>`).join("")||"No saved orders.";
-}
-function restore(i){
-const r=JSON.parse(localStorage.getItem("jgOrders")||"[]")[i];if(!r)return;
-lines=r.lines;$("inv").value=r.invoice;$("cust").value=r.customer;$("tel").value=r.phone;$("seller").value=r.seller;$("date").value=r.date;$("discount").value=r.discount;$("vat").value=r.vat;render();
-}
-function printInvoice(){
-if(!lines.length||!$("cust").value.trim()){alert("Enter customer and items.");return}
-const t=totals();
-$("printArea").innerHTML=`
-<h1 style="color:#0b2942">JAVA GLASS</h1>
-<p>PURE GLASS SOLUTIONS · Dar es Salaam</p>
-<hr><h2>PROFORMA INVOICE</h2>
-<p><b>No:</b> ${esc($("inv").value)}<br><b>Date:</b> ${esc($("date").value)}<br>
-<b>Customer:</b> ${esc($("cust").value)}<br><b>Phone:</b> ${esc($("tel").value)}</p>
-<table><thead><tr><th>Code</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
-<tbody>${lines.map(l=>`<tr><td>${catalog[l.id][0]}</td><td>${esc(catalog[l.id][1])}</td><td>${l.q}</td><td>${money(l.price)}</td><td>${money(l.q*l.price)}</td></tr>`).join("")}</tbody></table>
-<div style="margin-top:20px;text-align:right">
-<p>Subtotal: TZS ${money(t.sub)}</p>
-${t.discount?`<p>Discount: TZS ${money(t.discount)}</p>`:""}
-${t.rate?`<p>VAT (${t.rate}%): TZS ${money(t.vat)}</p>`:""}
-<h2>Grand Total: TZS ${money(t.grand)}</h2></div>
-<p>Prepared by: ${esc($("seller").value)}</p><hr><p>Thank you for choosing JAVA GLASS.</p>`;
-window.print();
-}
-Object.entries(catalog).forEach(([id,v])=>$("pick").add(new Option(v[0]+" — "+v[1],id)));
-initInvoice();render();historyList();
-</script>
-</body>
-</html>
+const NAMES={A:"Glass Clip Spider",B:"Rubber Strip",C:"Rubber Strip Magnetic",
+D:"Securing Clip",E:"Bathroom Clip",F:"Small Hanging Wheel",G:"Door Handle",
+H:"Floor Spring",I:"Door Clamp",J:"Door Lock",K:"Three Words Hinge",
+L:"Wall Clamp",M:"Top Shaft Pivot",N:"Automatic Door Accessories",
+O:"Glass Clamp",P:"Glass Hanging Wheel",Q:"Wall Bracket",
+R:"Swimming Pool Clip",S:"Handle",T:"Glass Clamp Sliding Door",
+U:"Handrail Nails",V:"Magnetic Strip",W:"Glass Clamp Four Claw",
+X:"Door Channel Combo XY+YZ",Y:"Sliding Door Frame",Z:"U Channel",
+a:"Pipe Connector",b:"Pipe",c:"Pipe Bracket"};
+const DATA=`A|Z-090A|6500
+B|Z-2009 10MM|5000
+C|Z-2011 10MM|15000
+D|Z-3002 304|5000
+D|Z-3002 BLACK|8000
+D|Z-3007 304|5000
+D|Z-3007 BLACK|8000
+E|Z-001 304|20000
+E|Z-001 BLACK|25000
+E|Z-003 304|20000
+E|Z-003 BLACK|25000
+F|Z-7508B|15000
+G|Z-6412 30*60|15000
+G|Z-6412 30*60 BLACK|20000
+G|Z-9363 32*600(400)|25000
+G|Z-9363 32*600(400) BLACK|30000
+G|Z-9363 32*800(600)|35000
+G|Z-9363 32*800(600) BLACK|40000
+G|Z-9405 304|25000
+G|Z-9405 BLACK|30000
+H|Z-220C|80000
+H|Z-222|100000
+I|Z-010 304|15000
+I|Z-010 BLACK|20000
+I|Z-020 304|15000
+I|Z-020 BLACK|20000
+I|Z-040 304|25000
+I|Z-040 BLACK|30000
+J|D-131A 304|30000
+J|D-131A BLACK|30000
+J|Z-050 304|25000
+J|Z-050 BLACK|30000
+K|PLASTIC|5000
+H|Z-820|120000
+L|Z-030B 304|25000
+L|Z-030B BLACK|30000
+G|Z-9363 32*1200(800)|60000
+G|Z-9363 32*1200(800) BLACK|65000
+J|D-131B 304|30000
+J|D-131B BLACK|35000
+M|Z-4003 25*100|8000
+M|Z-4003 25*100 BLACK|10000
+N|Z-125|2500000
+O|Z-090B|8000
+E|Z-007 304|30000
+E|Z-007 BLACK|35000
+G|Z-9363 25*450(300)|25000
+P|Z-5012|50000
+J|Z-050FK 304|15000
+J|Z-050FK BLACK|20000
+G|Z-9363 32*600(450)|25000
+G|Z-9363 25*300|20000
+Q|Z-3191|15000
+R|ZSG-H01 SILVER|45000
+R|ZSG-H01 GREY|45000
+R|ZSG-H01 BLACK|50000
+R|ZSG-H02 GOLD|45000
+R|ZSG-H02 304|45000
+S|Z-9467 WOODEN|50000
+S|Z-9280 RED/GOLD|70000
+S|Z-9350 32*1200|90000
+S|Z-9378 ADJUSTABLE|50000
+G|Z-9363 32*450(300)|25000
+G|Z-9363 32*450(300) BLACK|30000
+G|Z-9363 32*300(200)|20000
+G|Z-9363 32*300(200) BLACK|25000
+O|Z-3181|10000
+T|ZXJ-D|380000
+T|ZXJ-B|200000
+T|ZXJ-A|150000
+U|Z-3195-G 304|15000
+U|Z-3195-G BLACK|25000
+V|Z-2006|5000
+W|Z-1006|110000
+X|TZ42YX+TZ42YZ SILVER|65000
+Y|TZ4201|130000
+Z|U1912A SILVER|40000
+X|TZ42YX+TZ42YZ WHITE|65000
+X|TZ42YX+TZ42YZ BLACK|65000
+a|Z-3118 19#|8000
+a|Z-3118 19# BLACK|10000
+b|BXGG-19 19*3000|30000
+b|BXGG-19 19*3000 BLACK|35000
+b|BXGG-25 25*3000|120000
+b|BXGG-10 10*30*3000|80000
+O|ZSG-0104 19#|15000
+O|ZSG-0104 19# BLACK|20000
+O|Z-3003 304|10000
+O|Z-3003 BLACK|15000
+c|Z-3127 25#|15000
+c|Z-3127 25# BLACK|20000`;
+const items=DATA.split("\n").map((r,i)=>{const x=r.split("|");
+return{id:i+1,name:NAMES[x[0]],code:x[1],price:+x[2]}});
+let qty={};const $=id=>document.getElementById(id);
+function render(){const q=$("search").value.toLowerCase();
+$("products").innerHTML=items.filter(x=>(x.name+" "+x.code).toLowerCase().includes(q))
+.map(x=>`<div class="product"><div class="art" onclick="openPhoto(${x.id})">⚙️
+<img src="images/item${x.id}.jpg" onerror="this.remove()"></div>
+<div class="info"><div class="name">${x.name}</div>
+<div class="variant">${x.code}</div><div class="step">
+<button onclick="change(${x.id},-1)">−</button><b>${qty[x.id]||0}</b>
+<button onclick="change(${x.id},1)">+</button></div></div></div>`).join("");
+$("count").textContent=Object.values(qty).reduce((a,b)=>a+b,0)}
+function openPhoto(id){const x=items[id-1];$("photoTitle").textContent=x.name;
+$("photoVariant").textContent=x.code;$("bigPhoto").src="images/item"+id+".jpg";photoBox.showModal()}
+function change(id,n){qty[id]=Math.max(0,(qty[id]||0)+n);render()}
+function openCart(){$("cartLines").innerHTML=items.filter(x=>qty[x.id]>0)
+.map(x=>`<div class="line"><span>${x.name}<br><small>${x.code}</small></span>
+<b>× ${qty[x.id]}</b></div>`).join("")||"Order is empty";cart.showModal()}
+function sendOrder(){const sel=items.filter(x=>qty[x.id]>0);
+const name=$("customer").value.trim(),phone=$("phone").value.trim();
+if(!sel.length||!name||!phone){$("message").textContent="Chagua kifaa, jaza jina na simu";return}
+const msg="JAVA GLASS ORDER\nCustomer: "+name+"\nPhone: "+phone+"\n\n"+
+sel.map(x=>x.name+" ("+x.code+") × "+qty[x.id]).join("\n")+
+"\n\nNotes: "+$("notes").value+"\nORDER-ID: "+sel.map(x=>x.id+":"+qty[x.id]).join(",");
+location.href="https://wa.me/255789520753?text="+encodeURIComponent(msg)}
+$("search").oninput=render;render();
+</script><script>
+/* ===== WAPOKEAJI WA ORDER ===== */
+(function(){
+var panel=document.createElement('div');
+panel.className='panel';
+panel.innerHTML='<h2>WAPOKEAJI WA ORDER</h2>'+
+'<label>Jina</label><input id="rcName" placeholder="Khaled TH">'+
+'<label>Namba WhatsApp</label><input id="rcPhone" placeholder="2557XXXXXXXX">'+
+'<label>Link ya picha yake</label><input id="rcPhoto" placeholder="https://...">'+
+'<label>Link ya catalogue ya mteja</label><input id="rcLink" placeholder="https://.../catalogue.html">'+
+'<br><button onclick="addReceiver()">+ ADD MPOKEAJI</button> '+
+'<button class="orange" onclick="copyCustomerLink()">COPY LINK YA MTEJA</button>'+
+'<div id="rcList"></div><p id="rcMsg"></p>';
+document.querySelector('main').prepend(panel);
+function get(){try{return JSON.parse(localStorage.getItem('JG_RECEIVERS')||'[]')}catch(e){return[]}}
+function set(v){localStorage.setItem('JG_RECEIVERS',JSON.stringify(v));show()}
+function show(){document.getElementById('rcList').innerHTML=get().map(function(r,i){
+return '<p><img src="'+r.photo+'" style="width:45px;height:45px;border-radius:50%;object-fit:cover;vertical-align:middle" onerror="this.remove()"> '+
+'<b>'+r.name+'</b> '+r.phone+
+' <button class="secondary" onclick="delReceiver('+i+')">Futa</button></p>'}).join('')||'<p>Hakuna mpokeaji bado</p>'}
+window.addReceiver=function(){
+var name=document.getElementById('rcName').value.trim();
+var phone=document.getElementById('rcPhone').value.replace(/\D/g,'');
+var photo=document.getElementById('rcPhoto').value.trim();
+if(!name||!phone){alert('Jaza jina na namba');return}
+var list=get();list.push({name:name,phone:phone,photo:photo});set(list);
+document.getElementById('rcName').value='';document.getElementById('rcPhone').value='';
+document.getElementById('rcPhoto').value='';};
+window.delReceiver=function(i){var list=get();list.splice(i,1);set(list)};
+window.copyCustomerLink=function(){
+var base=document.getElementById('rcLink').value.trim();
+if(!base){alert('Weka link ya catalogue kwanza');return}
+localStorage.setItem('JG_CATALOGUE_LINK',base);
+var data=btoa(unescape(encodeURIComponent(JSON.stringify(get()))));
+var link=base+(base.indexOf('?')>-1?'&':'?')+'sellers='+encodeURIComponent(data);
+navigator.clipboard.writeText(link).then(function(){
+document.getElementById('rcMsg').textContent='Link imecopy: '+link;});};
+document.getElementById('rcLink').value=localStorage.getItem('JG_CATALOGUE_LINK')||'';
+show();
+})();
+</script></body></html>
