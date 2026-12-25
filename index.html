@@ -7,14 +7,21 @@ header{background:linear-gradient(125deg,#06152e,#1455a0);color:#fff;padding:24p
 .brand{font-size:28px;font-weight:900;letter-spacing:2px}.sub{color:#8deaff;font-size:11px;letter-spacing:3px}
 main{max-width:1100px;margin:auto;padding:14px 12px 100px}
 input,textarea,button{font:inherit}input,textarea{padding:12px;border:1px solid #ccd8e4;border-radius:12px;width:100%}
-#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-top:14px}
-.product{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #dce5ef}
-.art{height:180px;background:linear-gradient(135deg,#dce7f1,#fff);display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;overflow:hidden;font-size:50px}
+#sellers{background:#fff;border-radius:16px;padding:14px;margin-bottom:14px}
+#sellerList{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.seller{border:3px solid #dce5ef;background:#fff;border-radius:14px;padding:10px;min-width:105px}
+.seller img{width:62px;height:62px;border-radius:50%;object-fit:cover}
+#products{display:grid;grid-template-columns:1fr;gap:13px;margin-top:14px}
+@media(min-width:760px){#products{grid-template-columns:1fr 1fr}}
+.product{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #dce5ef;display:flex;min-height:190px}
+.art{width:50%;background:linear-gradient(135deg,#dce7f1,#fff);display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;overflow:hidden;font-size:50px}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.info{padding:12px}.name{font-weight:800;min-height:38px}.variant{font-size:12px;color:#607287;margin:6px 0 12px}
-.step{display:flex;justify-content:space-between;align-items:center;background:#eef4fa;border-radius:12px;padding:4px}
-.step button{width:38px;height:36px;border:0;border-radius:9px;background:#dce9f5;font-size:21px;font-weight:800}
+.info{width:50%;padding:14px;display:flex;flex-direction:column;justify-content:center}
+.name{font-weight:800;font-size:18px}.variant{font-size:13px;color:#607287;margin:8px 0 14px}
+.step{display:flex;gap:6px;align-items:center}
+.step button{width:42px;height:44px;border:0;border-radius:10px;background:#dce9f5;font-size:22px;font-weight:800}
 .step button:last-child{background:#1455a0;color:#fff}
+.step input{text-align:center;font-weight:900;font-size:17px;padding:10px 4px}
 footer{position:fixed;bottom:0;left:0;right:0;background:#06152e;color:#fff;padding:13px 16px;display:flex;justify-content:space-between}
 footer button,.primary{background:#20c5e8;border:0;padding:13px 18px;border-radius:12px;font-weight:800}
 dialog{border:0;border-radius:20px;width:min(94%,480px)}dialog::backdrop{background:#06152e99}
@@ -23,7 +30,9 @@ dialog{border:0;border-radius:20px;width:min(94%,480px)}dialog::backdrop{backgro
 </style></head><body>
 <header><div class="brand">JAVA GLASS</div><div class="sub">PURE GLASS SOLUTIONS</div>
 <h1>Accessories Catalogue</h1></header>
-<main><input id="search" placeholder="Search accessories..."><div id="products"></div></main>
+<main>
+<div id="sellers"><b>Tuma order kwa nani?</b><div id="sellerList"></div></div>
+<input id="search" placeholder="Search accessories..."><div id="products"></div></main>
 <footer><div><b id="count">0</b> items</div><button onclick="openCart()">View Order</button></footer>
 <dialog id="photoBox"><h3 id="photoTitle"></h3><img id="bigPhoto">
 <p id="photoVariant"></p><button onclick="photoBox.close()">Close</button></dialog>
@@ -34,15 +43,7 @@ dialog{border:0;border-radius:20px;width:min(94%,480px)}dialog::backdrop{backgro
 <button class="primary" style="width:100%" onclick="sendOrder()">Send to WhatsApp</button>
 <p id="message"></p><button onclick="cart.close()">Close</button></dialog>
 <script>
-const NAMES={A:"Glass Clip Spider",B:"Rubber Strip",C:"Rubber Strip Magnetic",
-D:"Securing Clip",E:"Bathroom Clip",F:"Small Hanging Wheel",G:"Door Handle",
-H:"Floor Spring",I:"Door Clamp",J:"Door Lock",K:"Three Words Hinge",
-L:"Wall Clamp",M:"Top Shaft Pivot",N:"Automatic Door Accessories",
-O:"Glass Clamp",P:"Glass Hanging Wheel",Q:"Wall Bracket",
-R:"Swimming Pool Clip",S:"Handle",T:"Glass Clamp Sliding Door",
-U:"Handrail Nails",V:"Magnetic Strip",W:"Glass Clamp Four Claw",
-X:"Door Channel Combo XY+YZ",Y:"Sliding Door Frame",Z:"U Channel",
-a:"Pipe Connector",b:"Pipe",c:"Pipe Bracket"};
+const NAMES={A:"Glass Clip Spider",B:"Rubber Strip",C:"Rubber Strip Magnetic",D:"Securing Clip",E:"Bathroom Clip",F:"Small Hanging Wheel",G:"Door Handle",H:"Floor Spring",I:"Door Clamp",J:"Door Lock",K:"Three Words Hinge",L:"Wall Clamp",M:"Top Shaft Pivot",N:"Automatic Door Accessories",O:"Glass Clamp",P:"Glass Hanging Wheel",Q:"Wall Bracket",R:"Swimming Pool Clip",S:"Handle",T:"Glass Clamp Sliding Door",U:"Handrail Nails",V:"Magnetic Strip",W:"Glass Clamp Four Claw",X:"Door Channel Combo XY+YZ",Y:"Sliding Door Frame",Z:"U Channel",a:"Pipe Connector",b:"Pipe",c:"Pipe Bracket"};
 const DATA=`A|Z-090A|6500
 B|Z-2009 10MM|5000
 C|Z-2011 10MM|15000
@@ -136,68 +137,45 @@ c|Z-3127 25#|15000
 c|Z-3127 25# BLACK|20000`;
 const items=DATA.split("\n").map((r,i)=>{const x=r.split("|");
 return{id:i+1,name:NAMES[x[0]],code:x[1],price:+x[2]}});
-let qty={};const $=id=>document.getElementById(id);
+const fileName=c=>"images/"+c.replace(/[^A-Za-z0-9]+/g,"-")+".jpg";
+let qty={},selectedSeller=null,sellers=[];
+try{sellers=JSON.parse(decodeURIComponent(escape(atob(
+new URLSearchParams(location.search).get("sellers")||""))))}catch(e){}
+const $=id=>document.getElementById(id);
+$("sellerList").innerHTML=sellers.length?"":"<small>Tumia link uliyopewa na JAVA GLASS</small>";
+sellers.forEach(s=>{const b=document.createElement("button");b.className="seller";
+b.innerHTML=`<img src="${s.photo}" onerror="this.outerHTML='👤'"><br><b>${s.name}</b>`;
+b.onclick=()=>{selectedSeller=s;document.querySelectorAll(".seller")
+.forEach(x=>x.style.borderColor="#dce5ef");b.style.borderColor="#20c5e8"};
+$("sellerList").appendChild(b)});
 function render(){const q=$("search").value.toLowerCase();
 $("products").innerHTML=items.filter(x=>(x.name+" "+x.code).toLowerCase().includes(q))
 .map(x=>`<div class="product"><div class="art" onclick="openPhoto(${x.id})">⚙️
-<img src="images/item${x.id}.jpg" onerror="this.remove()"></div>
+<img src="${fileName(x.code)}" onerror="this.remove()"></div>
 <div class="info"><div class="name">${x.name}</div>
 <div class="variant">${x.code}</div><div class="step">
-<button onclick="change(${x.id},-1)">−</button><b>${qty[x.id]||0}</b>
+<button onclick="change(${x.id},-1)">−</button>
+<input type="number" min="0" value="${qty[x.id]||0}"
+onchange="setQty(${x.id},this.value)">
 <button onclick="change(${x.id},1)">+</button></div></div></div>`).join("");
 $("count").textContent=Object.values(qty).reduce((a,b)=>a+b,0)}
-function openPhoto(id){const x=items[id-1];$("photoTitle").textContent=x.name;
-$("photoVariant").textContent=x.code;$("bigPhoto").src="images/item"+id+".jpg";photoBox.showModal()}
+function setQty(id,v){qty[id]=Math.max(0,Math.min(10000,+v||0));render()}
 function change(id,n){qty[id]=Math.max(0,(qty[id]||0)+n);render()}
+function openPhoto(id){const x=items[id-1];$("photoTitle").textContent=x.name;
+$("photoVariant").textContent=x.code;$("bigPhoto").src=fileName(x.code);photoBox.showModal()}
 function openCart(){$("cartLines").innerHTML=items.filter(x=>qty[x.id]>0)
 .map(x=>`<div class="line"><span>${x.name}<br><small>${x.code}</small></span>
 <b>× ${qty[x.id]}</b></div>`).join("")||"Order is empty";cart.showModal()}
-function sendOrder(){const sel=items.filter(x=>qty[x.id]>0);
+function sendOrder(){
+if(sellers.length&&!selectedSeller){$("message").textContent="Chagua mpokeaji kwanza";
+cart.close();scrollTo({top:0,behavior:"smooth"});return}
+const sel=items.filter(x=>qty[x.id]>0);
 const name=$("customer").value.trim(),phone=$("phone").value.trim();
 if(!sel.length||!name||!phone){$("message").textContent="Chagua kifaa, jaza jina na simu";return}
 const msg="JAVA GLASS ORDER\nCustomer: "+name+"\nPhone: "+phone+"\n\n"+
 sel.map(x=>x.name+" ("+x.code+") × "+qty[x.id]).join("\n")+
 "\n\nNotes: "+$("notes").value+"\nORDER-ID: "+sel.map(x=>x.id+":"+qty[x.id]).join(",");
-location.href="https://wa.me/255789520753?text="+encodeURIComponent(msg)}
+location.href="https://wa.me/"+(selectedSeller?selectedSeller.phone:"255789520753")+
+"?text="+encodeURIComponent(msg)}
 $("search").oninput=render;render();
-</script><script>
-/* ===== WAPOKEAJI WA ORDER ===== */
-(function(){
-var panel=document.createElement('div');
-panel.className='panel';
-panel.innerHTML='<h2>WAPOKEAJI WA ORDER</h2>'+
-'<label>Jina</label><input id="rcName" placeholder="Khaled TH">'+
-'<label>Namba WhatsApp</label><input id="rcPhone" placeholder="2557XXXXXXXX">'+
-'<label>Link ya picha yake</label><input id="rcPhoto" placeholder="https://...">'+
-'<label>Link ya catalogue ya mteja</label><input id="rcLink" placeholder="https://.../catalogue.html">'+
-'<br><button onclick="addReceiver()">+ ADD MPOKEAJI</button> '+
-'<button class="orange" onclick="copyCustomerLink()">COPY LINK YA MTEJA</button>'+
-'<div id="rcList"></div><p id="rcMsg"></p>';
-document.querySelector('main').prepend(panel);
-function get(){try{return JSON.parse(localStorage.getItem('JG_RECEIVERS')||'[]')}catch(e){return[]}}
-function set(v){localStorage.setItem('JG_RECEIVERS',JSON.stringify(v));show()}
-function show(){document.getElementById('rcList').innerHTML=get().map(function(r,i){
-return '<p><img src="'+r.photo+'" style="width:45px;height:45px;border-radius:50%;object-fit:cover;vertical-align:middle" onerror="this.remove()"> '+
-'<b>'+r.name+'</b> '+r.phone+
-' <button class="secondary" onclick="delReceiver('+i+')">Futa</button></p>'}).join('')||'<p>Hakuna mpokeaji bado</p>'}
-window.addReceiver=function(){
-var name=document.getElementById('rcName').value.trim();
-var phone=document.getElementById('rcPhone').value.replace(/\D/g,'');
-var photo=document.getElementById('rcPhoto').value.trim();
-if(!name||!phone){alert('Jaza jina na namba');return}
-var list=get();list.push({name:name,phone:phone,photo:photo});set(list);
-document.getElementById('rcName').value='';document.getElementById('rcPhone').value='';
-document.getElementById('rcPhoto').value='';};
-window.delReceiver=function(i){var list=get();list.splice(i,1);set(list)};
-window.copyCustomerLink=function(){
-var base=document.getElementById('rcLink').value.trim();
-if(!base){alert('Weka link ya catalogue kwanza');return}
-localStorage.setItem('JG_CATALOGUE_LINK',base);
-var data=btoa(unescape(encodeURIComponent(JSON.stringify(get()))));
-var link=base+(base.indexOf('?')>-1?'&':'?')+'sellers='+encodeURIComponent(data);
-navigator.clipboard.writeText(link).then(function(){
-document.getElementById('rcMsg').textContent='Link imecopy: '+link;});};
-document.getElementById('rcLink').value=localStorage.getItem('JG_CATALOGUE_LINK')||'';
-show();
-})();
 </script></body></html>
