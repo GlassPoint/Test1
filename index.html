@@ -3,49 +3,66 @@
 <title>JAVA GLASS Accessories</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#eef1f6;color:#101828}
-header{position:sticky;top:0;z-index:20;color:#fff;padding:18px 16px 16px;background:radial-gradient(600px 220px at 85% -40px,#ff6a0055,transparent 60%),radial-gradient(500px 200px at 0 -60px,#2f6fd655,transparent 60%),linear-gradient(125deg,#050f24,#0a2148 55%,#0d2c52);box-shadow:0 10px 30px #06152e33;border-bottom:1px solid #ffffff22}
-.top{max-width:1100px;margin:auto}
-.brand{font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1}.brand span{color:#ff6a00}
-.sub{font-size:10px;letter-spacing:4px;color:#bcd0e8;margin:6px 0 14px;font-weight:700}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#101828;background:radial-gradient(700px 380px at 100% 0,#ff6a0014,transparent 60%),radial-gradient(600px 360px at 0 240px,#2f6fd612,transparent 60%),#eef1f6}
+header{position:sticky;top:0;z-index:20;color:#fff;padding:18px 16px 16px;overflow:hidden;background:linear-gradient(125deg,#050f24,#0a2148 55%,#0d2c52);box-shadow:0 12px 34px #06152e40;border-bottom:1px solid #ffffff22}
+header:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-110px;top:-210px;background:radial-gradient(circle,#ff6a0066,transparent 65%);animation:float 7s ease-in-out infinite alternate}
+header:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;left:-120px;bottom:-210px;background:radial-gradient(circle,#2f6fd666,transparent 65%);animation:float 9s ease-in-out infinite alternate-reverse}
+@keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(26px) scale(1.12)}}
+.top{max-width:1100px;margin:auto;position:relative;z-index:1}
+.brandRow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{font-size:31px;font-weight:900;letter-spacing:.4px;line-height:1}.brand span{color:#ff6a00}
+.live{font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd9bd;border:1px solid #ff6a0066;background:#ff6a001a;padding:7px 10px;border-radius:999px;white-space:nowrap}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a00;margin-right:6px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.sub{font-size:10px;letter-spacing:4px;color:#bcd0e8;margin:7px 0 14px;font-weight:700}
 .searchWrap{position:relative}
-#search{width:100%;padding:15px 18px 15px 46px;border:1px solid #ffffff33;border-radius:999px;font:inherit;background:#ffffff14;color:#fff;outline:none;backdrop-filter:blur(8px)}
-#search::placeholder{color:#c7d6ee}#search:focus{background:#ffffff22;border-color:#ff6a00}
+#search{width:100%;padding:15px 18px 15px 46px;border:1px solid #ffffff33;border-radius:999px;font:inherit;background:#ffffff14;color:#fff;outline:none;backdrop-filter:blur(10px);transition:.2s}
+#search::placeholder{color:#c7d6ee}#search:focus{background:#ffffff22;border-color:#ff6a00;box-shadow:0 0 0 4px #ff6a0026}
 .searchWrap:before{content:"⌕";position:absolute;left:17px;top:50%;transform:translateY(-54%);font-size:24px;color:#ffb37a}
-main{max-width:1100px;margin:auto;padding:16px 12px 112px}
-.card{background:#fff;border:1px solid #e6ebf2;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #06152e0d}
-.cardTitle{font-size:12px;letter-spacing:2px;font-weight:900;color:#667085;text-transform:uppercase}
+main{max-width:1100px;margin:auto;padding:16px 12px 118px}
+.card{background:#ffffffd9;backdrop-filter:blur(10px);border:1px solid #e6ebf2;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px #06152e10}
+.cardTitle{font-size:11px;letter-spacing:2px;font-weight:900;color:#667085;text-transform:uppercase}
 #sellerList{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
+#sellerList::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
 .seller{border:2px solid #edf0f5;background:#fbfcfe;border-radius:18px;padding:12px 10px;min-width:104px;font:inherit;transition:.2s}
 .seller img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 14px #0002}
 .seller b{display:block;margin-top:7px;font-size:14px}
-.seller.on{border-color:#ff6a00;background:#fff5ec;box-shadow:0 8px 20px #ff6a0022}
+.seller.on{border-color:#ff6a00;background:#fff5ec;box-shadow:0 10px 24px #ff6a0026;transform:translateY(-2px)}
 #cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
-.chip{white-space:nowrap;border:1px solid #e2e8f2;background:#fff;padding:10px 16px;border-radius:999px;font-weight:800;color:#344054;box-shadow:0 3px 10px #06152e08}
-.chip.on{background:#06152e;color:#fff;border-color:#06152e}
-h2.sec{font-size:21px;margin:8px 2px 12px;color:#06152e;letter-spacing:-.3px}
+.chip{white-space:nowrap;border:1px solid #e2e8f2;background:#fff;padding:10px 16px;border-radius:999px;font-weight:800;color:#344054;box-shadow:0 3px 10px #06152e08;transition:.2s}
+.chip.on{background:#06152e;color:#fff;border-color:#06152e;box-shadow:0 10px 22px #06152e30}
+.secRow{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 12px}
+h2.sec{font-size:22px;margin:0;color:#06152e;letter-spacing:-.4px}
+#totalCount{font-size:12px;font-weight:900;color:#ff6a00;background:#fff1e6;padding:7px 11px;border-radius:999px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:16px}}
-.product{background:#fff;border:1px solid #e7ecf3;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px #06152e0d;transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .35s both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.product.selected{border-color:#ff6a00;box-shadow:0 12px 28px #ff6a0026}
-.art{aspect-ratio:1;position:relative;cursor:zoom-in;background:radial-gradient(220px 160px at 80% 0,#ff6a0026,transparent 60%),linear-gradient(145deg,#dfe8f5,#f7f9fc)}
+.product{background:#fff;border:1px solid #e7ecf3;border-radius:22px;overflow:hidden;box-shadow:0 9px 24px #06152e0d;transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .35s both;content-visibility:auto;contain-intrinsic-size:320px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.product.selected{border-color:#ff6a00;box-shadow:0 14px 32px #ff6a002b}
+.art{aspect-ratio:1;position:relative;cursor:zoom-in;overflow:hidden;background:radial-gradient(220px 160px at 80% 0,#ff6a002b,transparent 60%),linear-gradient(145deg,#dfe8f5,#f7f9fc)}
+.art:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5.5s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 .art:after{content:"JG";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;letter-spacing:2px;color:#0d2c5222}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.qtyBadge{position:absolute;top:10px;right:10px;z-index:2;background:#ff6a00;color:#fff;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;box-shadow:0 6px 16px #ff6a0055;display:none}
-.product.selected .qtyBadge{display:block}
+.qtyBadge{position:absolute;top:10px;right:10px;z-index:3;background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;box-shadow:0 7px 18px #ff6a0055;display:none}
+.product.selected .qtyBadge{display:block;animation:pop .25s both}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
 .info{padding:13px}
 .name{font-weight:850;font-size:15px;line-height:1.25;min-height:38px;letter-spacing:-.2px}
 .variant{font-size:11px;letter-spacing:1px;font-weight:800;color:#98a2b3;margin:6px 0 12px}
 .step{display:flex;gap:6px;align-items:center}
-.step button{width:42px;height:44px;border:0;border-radius:14px;background:#eef2f7;font-size:22px;font-weight:900;color:#06152e}
-.step button:last-child{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;box-shadow:0 7px 16px #ff6a0038}
-.step button:active{transform:scale(.94)}
+.step button{width:42px;height:44px;border:0;border-radius:14px;background:#eef2f7;font-size:22px;font-weight:900;color:#06152e;transition:.15s}
+.step button:last-child{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;box-shadow:0 8px 18px #ff6a003d}
+.step button:active{transform:scale(.92)}
 .step input{width:100%;min-width:0;text-align:center;font-weight:900;border:1px solid #e4eaf2;border-radius:14px;padding:11px 2px;font:inherit;background:#fbfcfe}
-#more{width:100%;padding:16px;border:1px solid #e2e8f2;border-radius:999px;background:#fff;font-weight:900;margin-top:16px;color:#ff6a00;box-shadow:0 8px 20px #06152e0a}
-footer{position:fixed;bottom:12px;left:12px;right:12px;max-width:760px;margin:auto;background:#06152ef2;color:#fff;padding:12px 12px 12px 20px;border-radius:999px;display:flex;justify-content:space-between;align-items:center;z-index:20;box-shadow:0 18px 40px #06152e55;backdrop-filter:blur(10px)}
-footer small{display:block;color:#bcd0e8;font-size:11px;letter-spacing:1px}
-footer button,.primary{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:900;box-shadow:0 8px 20px #ff6a0044}
+.endMark{text-align:center;color:#98a2b3;font-size:11px;font-weight:900;letter-spacing:3px;padding:26px 0 4px}
+.endMark span{color:#ff6a00}
+footer{position:fixed;bottom:12px;left:12px;right:12px;max-width:760px;margin:auto;background:#06152ef2;color:#fff;padding:12px 12px 12px 20px;border-radius:999px;display:flex;justify-content:space-between;align-items:center;z-index:20;box-shadow:0 20px 44px #06152e59;backdrop-filter:blur(12px);border:1px solid #ffffff22}
+footer small{display:block;color:#bcd0e8;font-size:11px;letter-spacing:1px;margin-top:2px}
+footer button,.primary{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:900;box-shadow:0 9px 22px #ff6a0047}
+footer button.ready{animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 9px 30px #ff6a0088;transform:scale(1.03)}}
 dialog{border:0;border-radius:26px;width:min(94%,480px);padding:22px;box-shadow:0 30px 80px #0005}
 dialog::backdrop{background:#050f24bb;backdrop-filter:blur(4px)}
 #bigPhoto{width:100%;max-height:70vh;object-fit:contain;border-radius:18px;background:#f2f5f9}
@@ -54,17 +71,20 @@ input,textarea{font:inherit}dialog input,dialog textarea{padding:14px;border:1px
 .closeBtn{width:100%;padding:13px;border:0;border-radius:999px;background:#eef2f7;font-weight:900;margin-top:10px}
 </style><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a1f44"></head><body>
-<header><div class="top"><div class="brand">JAVA <span>GLASS</span></div>
+<header><div class="top">
+<div class="brandRow"><div class="brand">JAVA <span>GLASS</span></div><div class="live"><i></i>OPEN</div></div>
 <div class="sub">PURE GLASS SOLUTIONS</div>
-<div class="searchWrap"><input id="search" placeholder="Tafuta kifaa au code..."></div></div></header>
+<div class="searchWrap"><input id="search" placeholder="Tafuta kifaa au code..."></div>
+</div></header>
 <main>
 <div class="card"><div class="cardTitle">Tuma order kwa</div><div id="sellerList"></div></div>
 <div id="cats"></div>
-<h2 class="sec">Accessories</h2>
+<div class="secRow"><h2 class="sec">Accessories</h2><span id="totalCount"></span></div>
 <div id="products" class="grid"></div>
-<button id="more" onclick="showMore()">ONYESHA ZAIDI</button></main>
+<div class="endMark">JAVA <span>GLASS</span></div>
+</main>
 <footer><div><b id="count">0</b> items<small id="footNote">Chagua vifaa</small></div>
-<button onclick="openCart()">View Order →</button></footer>
+<button id="viewBtn" onclick="openCart()">View Order →</button></footer>
 <dialog id="photoBox"><h3 id="photoTitle"></h3><img id="bigPhoto">
 <p id="photoVariant"></p><button class="closeBtn" onclick="photoBox.close()">Close</button></dialog>
 <dialog id="cart"><h2>Order Details</h2><div id="cartLines"></div>
@@ -172,7 +192,7 @@ c|Z-3127 25#|15000
 c|Z-3127 25# BLACK|20000`;
 let items=DATA.split("\n").map((r,i)=>{const x=r.split("|");return{id:i+1,name:NAMES[x[0]],code:x[1],price:+x[2],photoUrl:"",sortOrder:i+1}});
 try{const c=JSON.parse(localStorage.getItem("jgItems2")||"null");if(c&&c.length)items=c}catch(e){}
-let qty={},limit=24,selectedSeller=null,sellers=[],cat="Zote",reorderTimer=null;
+let qty={},selectedSeller=null,sellers=[],cat="Zote",reorderTimer=null;
 try{sellers=JSON.parse(localStorage.getItem("jgSellers")||"[]")}catch(e){}
 const $=id=>document.getElementById(id);
 const sorted=()=>[...items].sort((a,b)=>(a.sortOrder??a.id)-(b.sortOrder??b.id)||a.id-b.id);
@@ -185,7 +205,7 @@ ${x.photoUrl?`<img decoding="async" loading="lazy" src="${x.photoUrl}" onerror="
 <button onclick="change(${x.id},1)">+</button></div></div></div>`}
 function renderCats(){const names=["Zote",...new Set(sorted().map(x=>x.name))];
 $("cats").innerHTML=names.map(n=>`<button class="chip ${n===cat?"on":""}" onclick="setCat('${n.replace(/'/g,"\\'")}')">${n}</button>`).join("")}
-function setCat(n){cat=n;limit=24;render()}
+function setCat(n){cat=n;render()}
 function renderSellers(){
 if(sellers.length===1)selectedSeller=sellers[0];
 else if(selectedSeller&&!sellers.some(s=>s.phone===selectedSeller.phone))selectedSeller=null;
@@ -209,13 +229,12 @@ function filtered(){const q=$("search").value.toLowerCase();
 return sorted().filter(x=>(cat==="Zote"||x.name===cat)&&(x.name+" "+x.code).toLowerCase().includes(q))
 .sort((a,b)=>((qty[b.id]>0)-(qty[a.id]>0))||((a.sortOrder??a.id)-(b.sortOrder??b.id)))}
 function updateCount(){const n=Object.values(qty).reduce((a,b)=>a+b,0);
-$("count").textContent=n;$("footNote").textContent=n?"Tayari kutuma":"Chagua vifaa"}
+$("count").textContent=n;$("footNote").textContent=n?"Tayari kutuma":"Chagua vifaa";
+$("viewBtn").classList.toggle("ready",n>0)}
 function render(){renderCats();const list=filtered();
-$("products").innerHTML=list.slice(0,limit).map(card).join("");
-$("more").style.display=list.length>limit?"block":"none";updateCount()}
-function showMore(){limit+=24;render()}
-function scheduleReorder(){clearTimeout(reorderTimer);
-reorderTimer=setTimeout(()=>{render()},900)}
+$("products").innerHTML=list.map(card).join("");
+$("totalCount").textContent=list.length+" items";updateCount()}
+function scheduleReorder(){clearTimeout(reorderTimer);reorderTimer=setTimeout(render,900)}
 function refreshCard(id){const el=document.querySelector(`[data-card="${id}"]`);if(!el)return;
 const q=qty[id]||0;el.classList.toggle("selected",q>0);
 el.querySelector("input").value=q;el.querySelector(".qtyBadge").textContent="✓ "+q;updateCount()}
@@ -240,7 +259,7 @@ sel.map(x=>x.name+" ("+x.code+") × "+qty[x.id]).join("\n")+
 ($("notes").value.trim()?"\n\nNotes: "+$("notes").value.trim():"")+
 "\nORDER-ID: "+sel.map(x=>x.id+":"+qty[x.id]).join(",");
 location.href="https://wa.me/"+(selectedSeller?selectedSeller.phone:"255789520753")+"?text="+encodeURIComponent(msg)}
-$("search").oninput=()=>{limit=24;render()};
+$("search").oninput=render;
 renderSellers();render();
 </script><script>
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
