@@ -37,17 +37,13 @@ h2.sec{font-size:22px;margin:0;color:#06152e;letter-spacing:-.4px}
 #totalCount{font-size:12px;font-weight:900;color:#ff6a00;background:#fff1e6;padding:7px 11px;border-radius:999px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:16px}}
-.product{background:#fff;border:1px solid #e7ecf3;border-radius:22px;overflow:hidden;box-shadow:0 9px 24px #06152e0d;transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .35s both;content-visibility:auto;contain-intrinsic-size:320px}
+.product{background:#fff;border:1px solid #e7ecf3;border-radius:22px;overflow:hidden;box-shadow:0 9px 24px #06152e0d;animation:rise .35s both;content-visibility:auto;contain-intrinsic-size:320px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.product.selected{border-color:#ff6a00;box-shadow:0 14px 32px #ff6a002b}
 .art{aspect-ratio:1;position:relative;cursor:zoom-in;overflow:hidden;background:radial-gradient(220px 160px at 80% 0,#ff6a002b,transparent 60%),linear-gradient(145deg,#dfe8f5,#f7f9fc)}
 .art:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5.5s ease-in-out infinite}
 @keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 .art:after{content:"JG";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;letter-spacing:2px;color:#0d2c5222}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.qtyBadge{position:absolute;top:10px;right:10px;z-index:3;background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;box-shadow:0 7px 18px #ff6a0055;display:none}
-.product.selected .qtyBadge{display:block;animation:pop .25s both}
-@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
 .info{padding:13px}
 .name{font-weight:850;font-size:15px;line-height:1.25;min-height:38px;letter-spacing:-.2px}
 .variant{font-size:11px;letter-spacing:1px;font-weight:800;color:#98a2b3;margin:6px 0 12px}
@@ -196,8 +192,8 @@ let qty={},selectedSeller=null,sellers=[],cat="Zote",reorderTimer=null;
 try{sellers=JSON.parse(localStorage.getItem("jgSellers")||"[]")}catch(e){}
 const $=id=>document.getElementById(id);
 const sorted=()=>[...items].sort((a,b)=>(a.sortOrder??a.id)-(b.sortOrder??b.id)||a.id-b.id);
-function card(x){const q=qty[x.id]||0;return`<div class="product ${q>0?"selected":""}" data-card="${x.id}">
-<div class="art" onclick="openPhoto(${x.id})"><span class="qtyBadge">✓ ${q}</span>
+function card(x){const q=qty[x.id]||0;return`<div class="product" data-card="${x.id}">
+<div class="art" onclick="openPhoto(${x.id})">
 ${x.photoUrl?`<img decoding="async" loading="lazy" src="${x.photoUrl}" onerror="this.remove()">`:""}</div>
 <div class="info"><div class="name">${x.name}</div><div class="variant">${x.code}</div>
 <div class="step"><button onclick="change(${x.id},-1)">−</button>
@@ -236,8 +232,7 @@ $("products").innerHTML=list.map(card).join("");
 $("totalCount").textContent=list.length+" items";updateCount()}
 function scheduleReorder(){clearTimeout(reorderTimer);reorderTimer=setTimeout(render,900)}
 function refreshCard(id){const el=document.querySelector(`[data-card="${id}"]`);if(!el)return;
-const q=qty[id]||0;el.classList.toggle("selected",q>0);
-el.querySelector("input").value=q;el.querySelector(".qtyBadge").textContent="✓ "+q;updateCount()}
+el.querySelector("input").value=qty[id]||0;updateCount()}
 function setQty(id,v){qty[id]=Math.max(0,Math.min(10000,+v||0));refreshCard(id);scheduleReorder()}
 function change(id,n){qty[id]=Math.max(0,(qty[id]||0)+n);refreshCard(id);scheduleReorder()}
 function openPhoto(id){const x=items.find(v=>v.id===id);
@@ -248,7 +243,7 @@ function openCart(){$("cartLines").innerHTML=items.filter(x=>qty[x.id]>0)
 async function sendOrder(){
 if(sellers.length>1&&!selectedSeller){$("message").textContent="Chagua mpokeaji kwanza";
 cart.close();scrollTo({top:0,behavior:"smooth"});return}
-const sel=items.filter(x=>qty[x.id]>0),name=$("customer").value.trim();
+const sel=items.filter(x=>qty[x.id]>0),name=$("customer").value.trim(),notes=$("notes").value.trim();
 if(!sel.length){$("message").textContent="Chagua kifaa kwanza";return}
 try{const batch=db.batch();
 sel.forEach(x=>batch.set(db.collection("productStats").doc(String(x.id)),
@@ -256,11 +251,14 @@ sel.forEach(x=>batch.set(db.collection("productStats").doc(String(x.id)),
 await batch.commit()}catch(e){}
 const msg="JAVA GLASS ORDER\n"+(name?"Customer: "+name+"\n":"")+"\n"+
 sel.map(x=>x.name+" ("+x.code+") × "+qty[x.id]).join("\n")+
-($("notes").value.trim()?"\n\nNotes: "+$("notes").value.trim():"")+
+(notes?"\n\nNotes: "+notes:"")+
 "\nORDER-ID: "+sel.map(x=>x.id+":"+qty[x.id]).join(",");
-location.href="https://wa.me/"+(selectedSeller?selectedSeller.phone:"255789520753")+"?text="+encodeURIComponent(msg)}
+const phone=selectedSeller?selectedSeller.phone:"255789520753";
+qty={};$("customer").value="";$("notes").value="";$("message").textContent="";
+cart.close();render();scrollTo({top:0,behavior:"smooth"});
+location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(msg)}
 $("search").oninput=render;
 renderSellers();render();
 </script><script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=3")}
 </script></body></html>
