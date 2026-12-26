@@ -13,17 +13,17 @@ header:after{content:"";position:absolute;width:300px;height:300px;border-radius
 .brandRow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .brand{font-size:32px;font-weight:900;letter-spacing:.4px;line-height:1;text-shadow:0 4px 18px #0006}
 .brand span{background:linear-gradient(90deg,#ff8a2a,#ff5a00);-webkit-background-clip:text;background-clip:text;color:transparent}
-.live{font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd9bd;border:1px solid #ff6a0066;background:#ff6a001c;padding:7px 11px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(6px)}
+.live{font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd9bd;border:1px solid #ff6a0066;background:#ff6a001c;padding:7px 11px;border-radius:999px;white-space:nowrap}
 .live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a00;margin-right:6px;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.25}}
 .sub{font-size:10px;letter-spacing:4px;color:#bcd0e8;margin:8px 0 15px;font-weight:700}
 .sub:after{content:"";display:block;width:46px;height:3px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,#ff6a00,transparent)}
 .searchWrap{position:relative}
-#search{width:100%;padding:15px 18px 15px 46px;border:1px solid #ffffff36;border-radius:999px;font:inherit;background:#ffffff16;color:#fff;outline:none;backdrop-filter:blur(12px);transition:.2s;box-shadow:inset 0 1px 0 #ffffff2b,0 10px 24px #0003}
+#search{width:100%;padding:15px 18px 15px 46px;border:1px solid #ffffff36;border-radius:999px;font:inherit;background:#ffffff16;color:#fff;outline:none;transition:.2s;box-shadow:inset 0 1px 0 #ffffff2b,0 10px 24px #0003}
 #search::placeholder{color:#c7d6ee}#search:focus{background:#ffffff24;border-color:#ff6a00;box-shadow:0 0 0 4px #ff6a0028}
 .searchWrap:before{content:"⌕";position:absolute;left:17px;top:50%;transform:translateY(-54%);font-size:24px;color:#ffb37a}
 main{max-width:1100px;margin:auto;padding:16px 12px 118px}
-.card{background:#ffffffd9;backdrop-filter:blur(12px);border:1px solid #e6ebf2;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 12px 30px #06152e12}
+.card{background:#ffffffd9;border:1px solid #e6ebf2;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 12px 30px #06152e12}
 .cardTitle{font-size:11px;letter-spacing:2px;font-weight:900;color:#667085;text-transform:uppercase}
 #sellerList{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
 #sellerList::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
@@ -39,16 +39,12 @@ h2.sec{font-size:23px;margin:0;color:#06152e;letter-spacing:-.4px}
 #totalCount{font-size:12px;font-weight:900;color:#ff6a00;background:#fff1e6;border:1px solid #ffd9bd;padding:7px 11px;border-radius:999px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:16px}}
-.product{background:#fff;border:1px solid #e7ecf3;border-radius:23px;overflow:hidden;box-shadow:0 10px 26px #06152e10;transition:border-color .2s,box-shadow .2s;animation:rise .35s both;content-visibility:auto;contain-intrinsic-size:320px}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.product{background:#fff;border:1.5px solid #e7ecf3;border-radius:23px;overflow:hidden;box-shadow:0 10px 26px #06152e10;transition:border-color .2s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:320px}
 .product.selected{border-color:#ff6a00;box-shadow:0 16px 34px #ff6a002e}
 .art{aspect-ratio:1;position:relative;cursor:zoom-in;overflow:hidden;background:radial-gradient(220px 160px at 80% 0,#ff6a002e,transparent 60%),linear-gradient(145deg,#dfe8f5,#f7f9fc)}
-.art:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5.5s ease-in-out infinite}
-@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 .art:after{content:"JG";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;letter-spacing:2px;color:#0d2c5222}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .35s}
-.product:active .art img{transform:scale(1.04)}
-.tick{position:absolute;top:10px;right:10px;z-index:3;background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;box-shadow:0 8px 20px #ff6a0059;display:none}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.tick{position:absolute;top:12px;right:12px;z-index:5;min-width:52px;text-align:center;background:linear-gradient(180deg,#ff7d1f,#ff5f00);color:#fff;font-size:15px;font-weight:900;padding:9px 12px;border-radius:999px;box-shadow:0 10px 24px #ff6a0066,inset 0 1px 0 #ffffff66;display:none}
 .product.selected .tick{display:block;animation:pop .25s both}
 @keyframes pop{from{transform:scale(.55)}to{transform:scale(1)}}
 .info{padding:13px}
@@ -61,13 +57,13 @@ h2.sec{font-size:23px;margin:0;color:#06152e;letter-spacing:-.4px}
 .step input{width:100%;min-width:0;text-align:center;font-weight:900;border:1px solid #e4eaf2;border-radius:14px;padding:11px 2px;font:inherit;background:#fbfcfe}
 .endMark{text-align:center;color:#98a2b3;font-size:11px;font-weight:900;letter-spacing:3px;padding:28px 0 4px}
 .endMark span{color:#ff6a00}
-footer{position:fixed;bottom:12px;left:12px;right:12px;max-width:760px;margin:auto;background:linear-gradient(135deg,#0a2148f2,#050f24f5);color:#fff;padding:12px 12px 12px 20px;border-radius:999px;display:flex;justify-content:space-between;align-items:center;z-index:20;box-shadow:0 22px 48px #06152e5e;backdrop-filter:blur(14px);border:1px solid #ffffff26}
+footer{position:fixed;bottom:12px;left:12px;right:12px;max-width:760px;margin:auto;background:linear-gradient(135deg,#0a2148f2,#050f24f5);color:#fff;padding:12px 12px 12px 20px;border-radius:999px;display:flex;justify-content:space-between;align-items:center;z-index:20;box-shadow:0 22px 48px #06152e5e;border:1px solid #ffffff26}
 footer small{display:block;color:#bcd0e8;font-size:11px;letter-spacing:1px;margin-top:2px}
 footer button,.primary{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:900;box-shadow:0 10px 24px #ff6a004d}
 footer button.ready{animation:pulse 1.8s infinite}
 @keyframes pulse{50%{box-shadow:0 10px 34px #ff6a008f;transform:scale(1.03)}}
 dialog{border:0;border-radius:26px;width:min(94%,480px);padding:22px;box-shadow:0 30px 80px #0005}
-dialog::backdrop{background:#050f24bb;backdrop-filter:blur(4px)}
+dialog::backdrop{background:#050f24bb}
 #bigPhoto{width:100%;max-height:70vh;object-fit:contain;border-radius:18px;background:#f2f5f9}
 .line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
 input,textarea{font:inherit}dialog input,dialog textarea{padding:14px;border:1px solid #dfe6ef;border-radius:16px;width:100%;background:#fbfcfe}
@@ -195,9 +191,11 @@ c|Z-3127 25#|15000
 c|Z-3127 25# BLACK|20000`;
 let items=DATA.split("\n").map((r,i)=>{const x=r.split("|");return{id:i+1,name:NAMES[x[0]],code:x[1],price:+x[2],photoUrl:"",sortOrder:i+1}});
 try{const c=JSON.parse(localStorage.getItem("jgItems2")||"null");if(c&&c.length)items=c}catch(e){}
-let qty={},selectedSeller=null,sellers=[],cat="Zote",lastSent=[];
+let qty={},selectedSeller=null,sellers=[],cat="Zote",lastSent=[],pendingSent=[],wentToWhatsApp=false,lastCatsKey="",lastProductsKey="",searchTimer=null;
 try{sellers=JSON.parse(localStorage.getItem("jgSellers")||"[]")}catch(e){}
-try{lastSent=JSON.parse(localStorage.getItem("jgLastSent")||"[]")}catch(e){}
+try{lastSent=JSON.parse(localStorage.getItem("jgLastSentV2")||"[]")}catch(e){}
+try{pendingSent=JSON.parse(localStorage.getItem("jgPendingSentV2")||"[]")}catch(e){}
+try{localStorage.removeItem("jgLastSent")}catch(e){}
 const $=id=>document.getElementById(id);
 const sorted=()=>[...items].sort((a,b)=>(a.sortOrder??a.id)-(b.sortOrder??b.id)||a.id-b.id);
 function card(x){const q=qty[x.id]||0;return`<div class="product ${q>0?"selected":""}" data-card="${x.id}">
@@ -207,7 +205,8 @@ ${x.photoUrl?`<img decoding="async" loading="lazy" src="${x.photoUrl}" onerror="
 <div class="step"><button onclick="change(${x.id},-1)">−</button>
 <input type="number" min="0" value="${q}" onchange="setQty(${x.id},this.value)">
 <button onclick="change(${x.id},1)">+</button></div></div></div>`}
-function renderCats(){const names=["Zote",...new Set(sorted().map(x=>x.name))];
+function renderCats(){const names=["Zote",...new Set(sorted().map(x=>x.name))],key=names.join("|")+"#"+cat;
+if(key===lastCatsKey)return;lastCatsKey=key;
 $("cats").innerHTML=names.map(n=>`<button class="chip ${n===cat?"on":""}" onclick="setCat('${n.replace(/'/g,"\\'")}')">${n}</button>`).join("")}
 function setCat(n){cat=n;render()}
 function renderSellers(){
@@ -222,12 +221,15 @@ $("sellerList").appendChild(b)})}
 db.collection("catalogueReceivers").onSnapshot(snap=>{sellers=snap.docs.map(d=>d.data());
 try{localStorage.setItem("jgSellers",JSON.stringify(sellers))}catch(e){}renderSellers()});
 db.collection("catalogueProducts").onSnapshot(snap=>{
-if(!snap.empty){const fromDb=snap.docs.map(d=>{const p=d.data();
+if(snap.empty)return;
+const fromDb=snap.docs.map(d=>{const p=d.data();
 return{id:+p.id||+d.id,name:p.name,code:p.code,price:p.price,photoUrl:p.photoUrl||"",sortOrder:p.sortOrder}});
+const key=JSON.stringify(fromDb.map(p=>[p.id,p.name,p.code,p.sortOrder,p.photoUrl?p.photoUrl.length:0]));
+if(key===lastProductsKey)return;lastProductsKey=key;
 const map={};items.forEach(x=>map[x.id]=x);
 fromDb.forEach(p=>{map[p.id]=Object.assign({},map[p.id]||{},p)});
 items=Object.values(map);
-try{localStorage.setItem("jgItems2",JSON.stringify(items))}catch(e){}}
+try{localStorage.setItem("jgItems2",JSON.stringify(items))}catch(e){}
 render()});
 function filtered(){const q=$("search").value.toLowerCase();
 return sorted().filter(x=>(cat==="Zote"||x.name===cat)&&(x.name+" "+x.code).toLowerCase().includes(q))
@@ -253,6 +255,19 @@ $("photoTitle").textContent=x.name;$("photoVariant").textContent=x.code;
 $("bigPhoto").src=x.photoUrl||"";photoBox.showModal()}
 function openCart(){$("cartLines").innerHTML=items.filter(x=>qty[x.id]>0)
 .map(x=>`<div class="line"><span>${x.name}<br><small>${x.code}</small></span><b>× ${qty[x.id]}</b></div>`).join("")||"Order is empty";cart.showModal()}
+function applySentOrder(){
+if(!pendingSent.length)return;
+lastSent=pendingSent;pendingSent=[];wentToWhatsApp=false;
+try{localStorage.setItem("jgLastSentV2",JSON.stringify(lastSent));
+localStorage.removeItem("jgPendingSentV2")}catch(e){}
+qty={};$("customer").value="";$("notes").value="";$("message").textContent="";
+cat="Zote";$("search").value="";render();scrollTo({top:0,behavior:"smooth"})}
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden&&pendingSent.length)wentToWhatsApp=true;
+else if(!document.hidden&&wentToWhatsApp)applySentOrder()});
+addEventListener("blur",()=>{if(pendingSent.length)wentToWhatsApp=true});
+addEventListener("focus",()=>{if(wentToWhatsApp)setTimeout(applySentOrder,350)});
+addEventListener("pageshow",e=>{if(e.persisted&&pendingSent.length)applySentOrder()});
 async function sendOrder(){
 if(sellers.length>1&&!selectedSeller){$("message").textContent="Chagua mpokeaji kwanza";
 cart.close();scrollTo({top:0,behavior:"smooth"});return}
@@ -267,14 +282,13 @@ sel.map(x=>x.name+" ("+x.code+") × "+qty[x.id]).join("\n")+
 (notes?"\n\nNotes: "+notes:"")+
 "\nORDER-ID: "+sel.map(x=>x.id+":"+qty[x.id]).join(",");
 const phone=selectedSeller?selectedSeller.phone:"255789520753";
-lastSent=sel.map(x=>x.id);
-try{localStorage.setItem("jgLastSent",JSON.stringify(lastSent))}catch(e){}
-qty={};$("customer").value="";$("notes").value="";$("message").textContent="";
-cart.close();cat="Zote";$("search").value="";render();
-scrollTo({top:0,behavior:"smooth"});
+pendingSent=sel.map(x=>x.id);wentToWhatsApp=false;
+try{localStorage.setItem("jgPendingSentV2",JSON.stringify(pendingSent))}catch(e){}
+cart.close();
 location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(msg)}
-$("search").oninput=render;
+$("search").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120)};
 renderSellers();render();
+if(pendingSent.length&&performance.navigation&&performance.navigation.type===1)applySentOrder();
 </script><script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=4")}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=5")}
 </script></body></html>
