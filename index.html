@@ -1,88 +1,422 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JAVA GLASS Website Admin</title>
+<title>JAVA GLASS | Admin Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef2f7;color:#101828}
-header{background:linear-gradient(125deg,#040d20,#0a2148);color:#fff;padding:22px 16px}
-header b{font-size:26px}header span{color:#ff6a00}header p{color:#bcd0e8;margin:6px 0 0}
-main{max-width:760px;margin:auto;padding:16px 12px 60px}
-.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 10px 28px #06152e14}
-label{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#667085;text-transform:uppercase}
-input,textarea,select{width:100%;padding:14px;border:1px solid #dfe6ef;border-radius:14px;margin:7px 0 14px;font:inherit;background:#fbfcfe}
-textarea{min-height:130px}
-button{border:0;border-radius:999px;padding:14px 20px;font-weight:900;font:inherit}
-.primary{background:linear-gradient(135deg,#ff7a1a,#ff5a00);color:#fff;width:100%}
-.ghost{background:#eef2f7}.danger{background:#ffe8e0;color:#c2410c}
-.row{display:flex;gap:8px}.row button{flex:1}
-.media{aspect-ratio:16/9;background:#0a2148;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#bcd0e8;margin-bottom:14px}
-.media img,.media video,.media iframe{width:100%;height:100%;object-fit:cover;border:0}
-.post{border:1px solid #e6ebf2;border-radius:16px;padding:14px;margin-bottom:10px}
-.post b{display:block;margin-bottom:5px}.post small{color:#667085}
-#msg{font-weight:800;color:#067647}
-</style></head><body>
-<header><b>JAVA <span>GLASS</span> Admin</b><p>Website ya kampuni, projects na huduma</p></header>
-<main>
-<div class="card">
-<label>Kichwa, hakitafsiriwi</label>
-<input id="title" placeholder="Mfano: Glass Clip Spider au Project ya Mlimani">
-<label>Ujumbe</label>
-<textarea id="body" placeholder="Andika maelezo kwa Kiswahili au English..."></textarea>
-<label>Lugha uliyoandikia ujumbe</label>
-<select id="srcLang"><option value="sw">Kiswahili</option><option value="en">English</option></select>
-<label>Picha au video, link ya Cloudinary au YouTube</label>
-<input id="mediaUrl" placeholder="Paste link hapa..." oninput="preview()">
-<div class="media" id="previewBox">Hakuna picha au video bado</div>
-<label>Mpangilio, namba ndogo juu</label>
-<input id="sortOrder" type="number" value="1">
-<button class="primary" id="saveBtn" onclick="savePost()">SAVE POST</button>
-<p id="msg"></p>
+:root{
+--navy:#10283c;--blue:#2468a2;--cyan:#20b9dc;
+--bg:#f4f6f9;--white:#fff;--ink:#172a3b;
+--muted:#8794a3;--line:#e9edf2;--green:#169b70;
+--red:#dc5555;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.sidebar{
+position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);
+color:white;padding:25px 17px;z-index:20;overflow:auto
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;padding:8px 10px}
+.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--cyan);margin-top:7px}
+.side-label{font-size:10px;letter-spacing:2px;color:#7890a5;margin:32px 12px 12px}
+.nav{
+width:100%;padding:13px 14px;border:0;border-radius:9px;
+background:transparent;color:#bdcbd7;text-align:left;
+margin:3px 0;display:flex;gap:13px;align-items:center;font-size:13px
+}
+.nav .ico{width:20px;text-align:center;font-size:17px}
+.nav:hover,.nav.active{background:#1e415b;color:white}
+.side-bottom{margin-top:45px;padding:15px;border-top:1px solid #294256;color:#a9bdcc;font-size:12px;line-height:1.8}
+.main{margin-left:255px;min-height:100vh}
+.topbar{
+height:78px;background:white;border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 35px;position:sticky;top:0;z-index:10
+}
+.search{background:#f5f7fa;border:1px solid var(--line);padding:12px 16px;border-radius:9px;width:min(320px,40vw)}
+.admin{display:flex;gap:12px;align-items:center;font-size:13px}
+.avatar{width:37px;height:37px;border-radius:50%;background:#dff4fa;color:#12678a;display:grid;place-items:center;font-weight:bold}
+.content{padding:30px 35px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.heading h1{font-size:25px;margin:0 0 7px}
+.heading p{font-size:13px;color:var(--muted);margin:0}
+.btn{border:0;padding:12px 17px;border-radius:8px;background:var(--blue);color:white;font-weight:700;font-size:12px}
+.btn:hover{filter:brightness(1.08)}
+.btn.light{background:#edf3f8;color:var(--blue)}
+.btn.red{background:#fff0f0;color:var(--red)}
+.btn.green{background:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:23px}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:21px}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{background:#eaf5fb;color:var(--blue);padding:9px;border-radius:9px}
+.stat strong{display:block;font-size:29px;margin-top:15px}
+.stat small{color:var(--muted);font-size:11px}
+.grid-main{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.panel-head h3{font-size:15px;margin:0}
+.panel-head small{color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick button{background:#f5f8fb;border:1px solid var(--line);border-radius:10px;padding:18px 8px;text-align:center;color:var(--ink)}
+.quick button b{display:block;font-size:23px;margin-bottom:9px;color:var(--blue)}
+.quick button span{font-size:11px}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.product{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:white;min-width:0}
+.product-media{aspect-ratio:16/9;background:#e9eff4;overflow:hidden}
+.product-media img,.product-media video{width:100%;height:100%;object-fit:cover}
+.product-info{padding:14px}
+.product-info h4{margin:9px 0;font-size:14px}
+.product-info p{color:var(--muted);font-size:12px;line-height:1.6;min-height:35px}
+.pill{font-size:10px;padding:5px 8px;background:#eaf5fa;color:#226b9b;border-radius:20px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{font-size:10px;padding:8px 10px}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input,.field select,.field textarea{
+width:100%;padding:13px;border:1px solid #e0e6ec;
+border-radius:8px;background:white;outline:none
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue)}
+.field textarea{min-height:130px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.full{grid-column:1/-1}
+.upload{
+border:2px dashed #cbd8e3;background:#f8fafc;border-radius:12px;
+min-height:160px;display:grid;place-items:center;text-align:center;padding:20px
+}
+.upload button{margin-top:10px}
+.preview{aspect-ratio:16/9;background:#edf1f5;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:var(--muted);margin:15px 0}
+.preview img,.preview video{width:100%;height:100%;object-fit:contain}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th,.table td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line)}
+.table th{color:var(--muted);font-weight:600}
+.category-row{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.mobile-menu{display:none}
+#toast{position:fixed;bottom:20px;right:20px;background:#10283c;color:white;padding:14px 20px;border-radius:9px;display:none;z-index:100}
+@media(max-width:1050px){
+.sidebar{width:210px}.main{margin-left:210px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.grid-main{grid-template-columns:1fr}
+.product-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+.sidebar{width:70px;padding:15px 8px}
+.logo{font-size:0;padding:10px 0}.logo:before{content:"JG";font-size:22px}
+.logo small,.side-label,.nav .navtext,.side-bottom{display:none}
+.nav{justify-content:center;padding:14px 5px}
+.nav .ico{font-size:19px}
+.main{margin-left:70px}
+.topbar{padding:0 13px;height:65px}
+.search{width:140px;font-size:11px}
+.content{padding:20px 12px}
+.heading h1{font-size:20px}
+.heading{align-items:flex-start;flex-direction:column}
+.stats{gap:9px}
+.stat{padding:14px}
+.stat strong{font-size:24px}
+.product-grid{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.quick{grid-template-columns:1fr 1fr}
+.table{min-width:480px}
+.table-wrap{overflow:auto}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="logo">JAVA GLASS<small>CONTENT STUDIO</small></div>
+<div class="side-label">MAIN MENU</div>
+<button class="nav active" data-page="dashboard"><span class="ico">▦</span><span class="navtext">Dashboard</span></button>
+<button class="nav" data-page="products"><span class="ico">▣</span><span class="navtext">Products & Services</span></button>
+<button class="nav" data-page="editor"><span class="ico">＋</span><span class="navtext">Add New Content</span></button>
+<button class="nav" data-page="media"><span class="ico">▧</span><span class="navtext">Media Library</span></button>
+<button class="nav" data-page="categories"><span class="ico">◈</span><span class="navtext">Categories</span></button>
+<div class="side-label">SYSTEM</div>
+<button class="nav" data-page="settings"><span class="ico">⚙</span><span class="navtext">Settings</span></button>
+<div class="side-bottom">JAVA GLASS<br>PURE GLASS SOLUTIONS<br><br>Content Management Studio</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<input class="search" id="search" placeholder="⌕  Search content..." oninput="renderProducts()">
+<div class="admin"><div class="avatar">JG</div><div><b>Administrator</b><br><small style="color:#8995a2">Content Manager</small></div></div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="dashboard">
+<div class="heading">
+<div><h1>Dashboard Overview</h1><p>Welcome to your JAVA GLASS content studio.</p></div>
+<button class="btn" onclick="showPage('editor')">＋ Add New Content</button>
 </div>
-<div class="card"><h3>Posts zilizopo</h3><div id="list">Inapakia...</div></div>
+<div class="stats">
+<div class="stat"><div class="stat-top">Total Content <span class="stat-icon">▣</span></div><strong id="total">0</strong><small>All products and services</small></div>
+<div class="stat"><div class="stat-top">Images <span class="stat-icon">▧</span></div><strong id="images">0</strong><small>Uploaded photographs</small></div>
+<div class="stat"><div class="stat-top">Videos <span class="stat-icon">▶</span></div><strong id="videos">0</strong><small>Video content</small></div>
+<div class="stat"><div class="stat-top">Published <span class="stat-icon">✓</span></div><strong id="published">0</strong><small>Visible to customers</small></div>
+</div>
+<div class="grid-main">
+<div class="panel">
+<div class="panel-head"><h3>Recently Added Content</h3><button class="btn light" onclick="showPage('products')">View All</button></div>
+<div class="product-grid" id="recent"></div>
+</div>
+<div>
+<div class="panel">
+<div class="panel-head"><h3>Quick Actions</h3></div>
+<div class="quick">
+<button onclick="showPage('editor')"><b>＋</b><span>Add Product</span></button>
+<button onclick="showPage('media')"><b>▧</b><span>Media Library</span></button>
+<button onclick="showPage('categories')"><b>◈</b><span>Categories</span></button>
+</div>
+</div>
+<div class="panel">
+<div class="panel-head"><h3>Publishing Information</h3></div>
+<p style="font-size:12px;color:#8190a0;line-height:2">Published content is intended for customers. Draft content remains in the admin system. Cloud publishing will be enabled after backend integration.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="products">
+<div class="heading"><div><h1>Products & Services</h1><p>Manage your complete glass collection.</p></div><button class="btn" onclick="newContent()">＋ Add Product</button></div>
+<div class="panel"><div class="product-grid" id="allProducts"></div></div>
+</section>
+
+<section class="page" id="editor">
+<div class="heading"><div><h1 id="editorHeading">Create New Content</h1><p>Add a product, service, image or video.</p></div></div>
+<div class="panel">
+<input type="hidden" id="editId">
+<div class="form-grid">
+<div class="field"><label>Product / Service Name</label><input id="name" placeholder="e.g. Tempered Glass"></div>
+<div class="field"><label>Category</label><select id="category"></select></div>
+<div class="field full"><label>Description</label><textarea id="description" placeholder="Write your product description in Kiswahili or English..."></textarea></div>
+<div class="field"><label>Media Type</label><select id="type" onchange="mediaChange()"><option value="image">Photo / Image</option><option value="video">Video Upload</option><option value="youtube">YouTube Video</option></select></div>
+<div class="field"><label>Publishing Status</label><select id="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
+<div class="field full" id="uploadSection">
+<label>Upload Media — 16:9 Recommended</label>
+<div class="upload"><div><div style="font-size:32px">▧</div><b>Select your media file</b><p style="color:#8995a2;font-size:11px">High-resolution images and videos supported</p><button class="btn light" onclick="document.getElementById('file').click()">Browse Files</button></div></div>
+<input type="file" id="file" hidden onchange="previewFile(this)">
+</div>
+<div class="field full" id="youtubeSection" style="display:none"><label>YouTube URL</label><input id="youtube" placeholder="https://www.youtube.com/watch?v=..."></div>
+</div>
+<div class="preview" id="preview">MEDIA PREVIEW — 16:9</div>
+<div class="actions"><button class="btn" onclick="saveContent()">Save Content</button><button class="btn light" onclick="newContent()">Clear Form</button><button class="btn light" onclick="showPage('products')">Cancel</button></div>
+</div>
+</section>
+
+<section class="page" id="media">
+<div class="heading"><div><h1>Media Library</h1><p>All uploaded photographs and videos.</p></div></div>
+<div class="panel"><div class="product-grid" id="mediaGrid"></div></div>
+</section>
+
+<section class="page" id="categories">
+<div class="heading"><div><h1>Categories</h1><p>Organize your products and services.</p></div></div>
+<div class="panel">
+<div class="field"><label>New Category</label><div style="display:flex;gap:10px"><input id="newCategory" placeholder="Enter category name"><button class="btn" onclick="addCategory()">Add</button></div></div>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="heading"><div><h1>System Settings</h1><p>JAVA GLASS workspace configuration.</p></div></div>
+<div class="panel">
+<h3>System Status</h3>
+<p>Storage: Local IndexedDB</p>
+<p>Database: Not connected to cloud</p>
+<p>Translation API: Not connected</p>
+<p>Media storage: Local browser storage</p>
+<p style="color:#8794a3;font-size:12px;line-height:1.8">For publishing across different devices, connect a shared database and cloud storage. Large videos should be hosted separately instead of stored in browser storage.</p>
+</div>
+</section>
+
+</div>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<div id="toast"></div>
+
 <script>
-firebase.initializeApp({apiKey:"AIzaSyB4LwsoDZULSzUqS36mzvKaiCnkQnFLJww",authDomain:"java-glass.firebaseapp.com",projectId:"java-glass",storageBucket:"java-glass.firebasestorage.app",messagingSenderId:"761162310426",appId:"1:761162310426:web:fab63fbd69854c633a02a3"});
-const db=firebase.firestore(),$=id=>document.getElementById(id);
-let editId=null,posts=[];
-const LANGS=["sw","en","fr","ar","zh-CN","hi"];
-function yt(u){const m=(u||"").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);return m?m[1]:null}
-function isVideo(u){return yt(u)||/\.(mp4|webm|mov)(\?|$)/i.test(u||"")}
-function preview(){const u=$("mediaUrl").value.trim(),b=$("previewBox");
-if(!u){b.textContent="Hakuna picha au video bado";return}
-const y=yt(u);
-b.innerHTML=y?`<iframe src="https://www.youtube.com/embed/${y}" allowfullscreen></iframe>`
-:isVideo(u)?`<video controls src="${u}"></video>`:`<img src="${u}">`}
-async function translate(text,from,to){
-if(from===to)return text;
-const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to);
-const j=await r.json();
-return (j.responseData&&j.responseData.translatedText)||text}
-async function savePost(){
-const title=$("title").value.trim(),body=$("body").value.trim(),src=$("srcLang").value;
-if(!title||!body){$("msg").textContent="Jaza kichwa na ujumbe kwanza";return}
-$("saveBtn").disabled=true;$("msg").textContent="Inahifadhi...";
+const DB_NAME='JavaGlassShowcase';
+let db,items=[],categories=[
+'Tempered Glass','Non-Tempered Glass','Glass Doors',
+'Glass Windows','Shower Glass','Mirrors','Partitions',
+'Glass Processing','Accessories'
+];
+let selectedFile=null;
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+let r=indexedDB.open(DB_NAME,1);
+r.onupgradeneeded=()=>{
+let d=r.result;
+if(!d.objectStoreNames.contains('products'))d.createObjectStore('products',{keyPath:'id'});
+if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'});
+};
+r.onsuccess=()=>{db=r.result;resolve()};
+r.onerror=()=>reject(r.error);
+});
+}
+function getAll(){
+return new Promise((resolve,reject)=>{
+let r=db.transaction('products').objectStore('products').getAll();
+r.onsuccess=()=>resolve(r.result||[]);
+r.onerror=()=>reject(r.error);
+});
+}
+function put(p){
+return new Promise((resolve,reject)=>{
+let r=db.transaction('products','readwrite').objectStore('products').put(p);
+r.onsuccess=resolve;r.onerror=()=>reject(r.error);
+});
+}
+function remove(id){
+return new Promise((resolve,reject)=>{
+let r=db.transaction('products','readwrite').objectStore('products').delete(id);
+r.onsuccess=resolve;r.onerror=()=>reject(r.error);
+});
+}
+function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showPage(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+if(id==='products'||id==='media')renderProducts();
+if(id==='categories')renderCategories();
+}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function media(p){
+if(p.type==='image')return `<img src="${p.data}" alt="">`;
+if(p.type==='video')return `<video src="${p.data}" muted></video>`;
+return `<div style="height:100%;display:grid;place-items:center;background:#10283c;color:white;font-size:25px">▶ YOUTUBE</div>`;
+}
+function productCard(p){
+return `<article class="product"><div class="product-media">${media(p)}</div>
+<div class="product-info"><span class="pill">${safe(p.category)}</span>
+<h4>${safe(p.name)}</h4><p>${safe(p.description).slice(0,105)}</p>
+<div class="actions"><button class="btn light" onclick="editContent('${p.id}')">Edit</button><button class="btn red" onclick="deleteContent('${p.id}')">Delete</button><span class="pill">${safe(p.status)}</span></div></div></article>`;
+}
+function renderProducts(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let filtered=items.filter(p=>(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q));
+let html=filtered.map(productCard).join('')||'<div class="empty">No content found.</div>';
+document.getElementById('allProducts').innerHTML=html;
+document.getElementById('mediaGrid').innerHTML=filtered.map(productCard).join('')||'<div class="empty">Media library is empty.</div>';
+document.getElementById('recent').innerHTML=items.slice(0,3).map(productCard).join('')||'<div class="empty">No content added yet.</div>';
+}
+function updateStats(){
+document.getElementById('total').textContent=items.length;
+document.getElementById('images').textContent=items.filter(p=>p.type==='image').length;
+document.getElementById('videos').textContent=items.filter(p=>p.type!=='image').length;
+document.getElementById('published').textContent=items.filter(p=>p.status==='published').length;
+}
+function updateCategories(){
+document.getElementById('category').innerHTML=categories.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+}
+function renderCategories(){
+document.getElementById('categoryList').innerHTML=categories.map((c,i)=>`<div class="category-row"><span>${safe(c)}</span><button class="btn red" onclick="removeCategory(${i})">Delete</button></div>`).join('');
+}
+function addCategory(){
+let v=document.getElementById('newCategory').value.trim();
+if(!v)return;
+if(categories.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('Category already exists');
+categories.push(v);document.getElementById('newCategory').value='';
+updateCategories();renderCategories();toast('Category added');
+}
+function removeCategory(i){
+if(!confirm('Remove category? Existing products will not be deleted.'))return;
+categories.splice(i,1);updateCategories();renderCategories();
+}
+function mediaChange(){
+let t=document.getElementById('type').value;
+document.getElementById('uploadSection').style.display=t==='youtube'?'none':'block';
+document.getElementById('youtubeSection').style.display=t==='youtube'?'block':'none';
+document.getElementById('file').accept=t==='image'?'image/*':'video/*';
+selectedFile=null;
+document.getElementById('preview').innerHTML='MEDIA PREVIEW — 16:9';
+}
+function previewFile(input){
+let f=input.files[0];if(!f)return;
+let t=document.getElementById('type').value;
+if(t==='image'&&!f.type.startsWith('image/'))return alert('Choose an image file.');
+if(t==='video'&&!f.type.startsWith('video/'))return alert('Choose a video file.');
+selectedFile=f;
+let url=URL.createObjectURL(f);
+document.getElementById('preview').innerHTML=t==='image'?`<img src="${url}">`:`<video src="${url}" controls></video>`;
+}
+function newContent(){
+document.getElementById('editId').value='';
+document.getElementById('name').value='';
+document.getElementById('description').value='';
+document.getElementById('youtube').value='';
+document.getElementById('type').value='image';
+document.getElementById('status').value='published';
+document.getElementById('file').value='';
+selectedFile=null;
+document.getElementById('editorHeading').textContent='Create New Content';
+mediaChange();showPage('editor');
+}
+async function saveContent(){
+let id=document.getElementById('editId').value;
+let old=items.find(p=>p.id===id);
+let name=document.getElementById('name').value.trim();
+let type=document.getElementById('type').value;
+if(!name)return alert('Enter a product name.');
+let data=old?.data||'';
+if(type==='youtube'){
+data=document.getElementById('youtube').value.trim();
+if(!/^https?:\/\//i.test(data))return alert('Enter a valid YouTube URL.');
+}else if(selectedFile){
+if(selectedFile.size>30*1024*1024)return alert('This local prototype has a 30MB upload limit. Use cloud storage for larger files.');
+data=await new Promise((resolve,reject)=>{
+let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(selectedFile);
+});
+}else if(!old||old.type!==type)return alert('Please select a media file.');
+let p={
+id:id||crypto.randomUUID(),name,
+description:document.getElementById('description').value.trim(),
+category:document.getElementById('category').value,
+type,data,status:document.getElementById('status').value,
+created:old?.created||Date.now(),updated:Date.now()
+};
 try{
-const translations={};
-for(const l of LANGS){translations[l]=await translate(body,src,l)}
-const data={title,body,srcLang:src,translations,mediaUrl:$("mediaUrl").value.trim(),
-mediaType:isVideo($("mediaUrl").value)?"video":"photo",
-sortOrder:+$("sortOrder").value||1,updatedAt:Date.now()};
-if(editId)await db.collection("websitePosts").doc(editId).set(data,{merge:true});
-else await db.collection("websitePosts").add(data);
-$("msg").textContent="Imesave ✓";clearForm();
-}catch(e){$("msg").textContent="Imeshindwa: "+e.message}
-$("saveBtn").disabled=false}
-function clearForm(){editId=null;$("title").value="";$("body").value="";$("mediaUrl").value="";preview();$("saveBtn").textContent="SAVE POST"}
-function editPost(id){const p=posts.find(x=>x.id===id);if(!p)return;editId=id;
-$("title").value=p.title;$("body").value=p.body;$("srcLang").value=p.srcLang||"sw";
-$("mediaUrl").value=p.mediaUrl||"";$("sortOrder").value=p.sortOrder||1;preview();
-$("saveBtn").textContent="SAVE EDIT";scrollTo({top:0,behavior:"smooth"})}
-async function delPost(id){if(confirm("Futa post hii?"))await db.collection("websitePosts").doc(id).delete()}
-db.collection("websitePosts").onSnapshot(s=>{
-posts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
-$("list").innerHTML=posts.length?posts.map(p=>`<div class="post"><b>${p.title}</b>
-<small>${p.mediaType||""} · mpangilio ${p.sortOrder||1}</small><p>${(p.body||"").slice(0,120)}</p>
-<div class="row"><button class="ghost" onclick="editPost('${p.id}')">Edit</button>
-<button class="danger" onclick="delPost('${p.id}')">Futa</button></div></div>`).join(""):"Hakuna post bado"});
-</script></body></html>
+await put(p);await refresh();newContent();toast('Content saved successfully.');
+}catch(e){alert('Storage error. Try a smaller file or use cloud storage.');}
+}
+function editContent(id){
+let p=items.find(x=>x.id===id);if(!p)return;
+document.getElementById('editId').value=p.id;
+document.getElementById('name').value=p.name;
+document.getElementById('description').value=p.description;
+document.getElementById('category').value=p.category;
+document.getElementById('type').value=p.type;
+document.getElementById('status').value=p.status;
+document.getElementById('editorHeading').textContent='Edit Content';
+document.getElementById('youtube').value=p.type==='youtube'?p.data:'';
+mediaChange();
+if(p.type==='youtube')document.getElementById('youtube').value=p.data;
+else document.getElementById('preview').innerHTML=p.type==='image'?`<img src="${p.data}">`:`<video src="${p.data}" controls></video>`;
+showPage('editor');
+}
+async function deleteContent(id){
+if(!confirm('Delete this content?'))return;
+await remove(id);await refresh();toast('Content deleted.');
+}
+async function refresh(){
+items=await getAll();items.sort((a,b)=>b.created-a.created);
+updateStats();renderProducts();renderCategories();updateCategories();
+}
+function toast(t){
+let el=document.getElementById('toast');el.textContent=t;el.style.display='block';
+setTimeout(()=>el.style.display='none',2500);
+}
+(async()=>{await openDB();await refresh()})().catch(e=>alert('Database could not open: '+e.message));
+</script>
+</body>
+</html>
