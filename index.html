@@ -1,643 +1,179 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JAVA GLASS | Admin Studio</title>
 <style>
-:root{
---navy:#102b40;--blue:#2563a0;--cyan:#25b9d6;
---bg:#f5f7fa;--white:#fff;--ink:#172b3c;
---muted:#83909d;--line:#e8edf2;--green:#15976a;
---red:#d94d58;--shadow:0 5px 25px rgba(20,42,62,.055)
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.layout{min-height:100vh}
-.sidebar{
-position:fixed;left:0;top:0;bottom:0;width:255px;
-background:#fff;border-right:1px solid var(--line);
-padding:25px 17px;z-index:30;display:flex;flex-direction:column;
-}
-.logo{padding:5px 12px 30px;font-size:22px;font-weight:900;letter-spacing:1px;color:var(--navy)}
-.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--blue);margin-top:6px}
-.nav-label{font-size:9px;letter-spacing:2px;font-weight:bold;color:#a5afb8;padding:18px 12px 10px}
-.nav{
-display:flex;align-items:center;gap:13px;width:100%;
-border:0;background:transparent;padding:13px 12px;
-text-align:left;color:#687989;border-radius:7px;font-size:12px;
-margin:2px 0;transition:.2s
-}
-.nav .ico{width:19px;text-align:center;font-size:16px}
-.nav:hover,.nav.active{background:#edf5fb;color:var(--blue);font-weight:bold}
-.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 10px 0}
-.profile{display:flex;align-items:center;gap:11px}
-.avatar{width:38px;height:38px;border-radius:50%;background:var(--navy);color:white;display:grid;place-items:center;font-weight:bold}
-.profile b{font-size:12px;display:block}
-.profile small{font-size:10px;color:var(--muted)}
-.main{margin-left:255px;min-height:100vh}
-.topbar{
-height:72px;background:#fff;border-bottom:1px solid var(--line);
-display:flex;align-items:center;justify-content:space-between;
-padding:0 35px;position:sticky;top:0;z-index:20
-}
-.top-left{display:flex;align-items:center;gap:14px}
-.menu{display:none;border:0;background:#f1f4f7;padding:9px;border-radius:6px}
-.breadcrumb{font-size:11px;color:var(--muted)}
-.breadcrumb b{color:var(--navy)}
-.top-right{display:flex;align-items:center;gap:12px}
-.status{font-size:10px;color:var(--green);background:#e9f7f1;padding:9px 12px;border-radius:20px}
-.top-avatar{width:34px;height:34px;border-radius:50%;background:#e6edf5;display:grid;place-items:center;font-size:12px;font-weight:bold}
-.content{max-width:1450px;margin:auto;padding:32px 35px 60px}
-.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
-.page-heading h1{font-size:25px;margin:0 0 8px;color:var(--navy)}
-.page-heading p{margin:0;color:var(--muted);font-size:12px}
-.primary,.secondary,.danger{
-border:0;border-radius:5px;padding:12px 17px;font-size:11px;font-weight:bold
-}
-.primary{background:var(--navy);color:white}
-.primary:hover{background:var(--blue)}
-.secondary{background:#edf3f7;color:var(--navy)}
-.danger{background:#fff0f1;color:var(--red)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:27px}
-.stat{background:white;padding:21px;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
-.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
-.stat-icon{width:34px;height:34px;background:#eef5fa;border-radius:8px;display:grid;place-items:center;font-size:17px}
-.stat strong{display:block;font-size:28px;color:var(--navy);margin-top:16px}
-.stat small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.panel{background:white;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);margin-bottom:22px}
-.panel-head{padding:20px 23px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.panel-head h3{font-size:13px;margin:0;color:var(--navy)}
-.panel-head p{font-size:10px;color:var(--muted);margin:6px 0 0}
-.panel-body{padding:23px}
-.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
-.activity{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.activity:last-child{border:0}
-.activity-icon{width:37px;height:37px;border-radius:7px;background:#eef5fa;display:grid;place-items:center}
-.activity b{font-size:11px;display:block}
-.activity small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
-.welcome-card{background:linear-gradient(115deg,#102b40,#174e70);color:white;padding:27px;border-radius:9px;position:relative;overflow:hidden}
-.welcome-card:after{content:"JG";position:absolute;right:10px;bottom:-40px;font-size:150px;font-weight:900;color:#ffffff0b}
-.welcome-card small{font-size:9px;letter-spacing:3px;color:#62d8ef}
-.welcome-card h2{font-size:23px;line-height:1.4;max-width:360px}
-.welcome-card p{font-size:11px;line-height:1.8;color:#c7d7e2;max-width:400px}
-.section{display:none}
-.section.active{display:block}
-.editor-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
-.field{margin-bottom:20px}
-.field label{display:block;font-size:11px;font-weight:bold;color:#405366;margin-bottom:9px}
-.field input,.field textarea,.field select{
-width:100%;padding:13px;border:1px solid #e0e6ec;border-radius:5px;
-background:#fff;outline:none;color:var(--ink);font-size:12px
-}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue)}
-.field textarea{min-height:130px;resize:vertical;line-height:1.8}
-.field small{display:block;color:var(--muted);font-size:10px;margin-top:7px;line-height:1.6}
-.row-fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.upload{
-border:2px dashed #cbd7e1;border-radius:8px;padding:35px 15px;
-text-align:center;background:#f9fbfd;cursor:pointer
-}
-.upload:hover{border-color:var(--blue);background:#f0f7fc}
-.upload .upload-icon{font-size:32px;margin-bottom:12px}
-.upload b{font-size:12px;display:block}
-.upload p{font-size:10px;color:var(--muted);line-height:1.7}
-.upload input{display:none}
-.preview-media{width:100%;max-height:280px;object-fit:contain;background:#edf1f5;border-radius:5px;margin-top:15px}
-.editor-actions{display:flex;gap:10px;flex-wrap:wrap}
-.switch-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px}
-.switch{accent-color:var(--green);width:17px;height:17px}
-.products-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-.products-toolbar input,.products-toolbar select{padding:12px;border:1px solid var(--line);border-radius:5px;background:white;font-size:11px}
-.products-toolbar input{flex:1;min-width:180px}
-.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-.media-card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:white}
-.media-thumb{aspect-ratio:16/10;background:#edf1f5;position:relative;overflow:hidden}
-.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover}
-.media-type{position:absolute;top:10px;left:10px;background:#102b40df;color:white;padding:6px 9px;font-size:9px;border-radius:3px}
-.media-info{padding:15px}
-.media-info h4{font-size:12px;margin:0 0 8px}
-.media-info p{font-size:10px;color:var(--muted);margin:0 0 13px}
-.media-buttons{display:flex;gap:7px}
-.media-buttons button{flex:1;padding:9px 5px;font-size:9px}
-.category-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.category-item{padding:18px;border:1px solid var(--line);border-radius:6px;background:white}
-.category-item b{font-size:12px;display:block}
-.category-item small{font-size:10px;color:var(--muted)}
-.category-item button{margin-top:12px}
-.empty{text-align:center;padding:55px 15px;color:var(--muted)}
-.empty strong{font-size:14px;color:var(--navy);display:block;margin:12px}
-.empty p{font-size:11px;line-height:1.8}
-.toast{position:fixed;bottom:25px;right:25px;background:#102b40;color:white;padding:14px 20px;border-radius:6px;font-size:11px;display:none;z-index:100;box-shadow:var(--shadow)}
-.toast.show{display:block}
-.mobile-overlay{display:none}
-@media(max-width:1050px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.editor-grid{grid-template-columns:1fr}
-.media-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:700px){
-.sidebar{transform:translateX(-100%);transition:.25s}
-.sidebar.open{transform:translateX(0)}
-.mobile-overlay.show{display:block;position:fixed;inset:0;background:#07192788;z-index:25}
-.main{margin-left:0}
-.topbar{height:62px;padding:0 15px}
-.menu{display:block}
-.content{padding:25px 14px 50px}
-.page-heading{align-items:flex-start;flex-direction:column}
-.stats{gap:10px}
-.stat{padding:15px}
-.stat strong{font-size:23px}
-.dashboard-grid{grid-template-columns:1fr}
-.media-grid{grid-template-columns:1fr 1fr;gap:10px}
-.media-info{padding:10px}
-.row-fields{grid-template-columns:1fr}
-.category-list{grid-template-columns:1fr 1fr}
-.panel-body{padding:16px}
-}
-@media(max-width:390px){
-.media-grid{grid-template-columns:1fr}
-.category-list{grid-template-columns:1fr}
-}
-</style>
-</head>
-<body>
+:root{--navy:#102b40;--blue:#2563a0;--bg:#f5f7fa;--muted:#83909d;--line:#e8edf2;--red:#d94d58}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#172b3c}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#fff;border-right:1px solid var(--line);padding:25px 17px;z-index:30}
+.logo{font-size:22px;font-weight:900;color:var(--navy);padding:5px 12px 28px}.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--blue);margin-top:6px}
+.nav{display:block;width:100%;border:0;background:transparent;padding:13px 12px;text-align:left;color:#687989;border-radius:7px;font-size:12px}
+.nav.active{background:#edf5fb;color:var(--blue);font-weight:bold}
+.main{margin-left:240px;padding:32px 35px 60px}.section{display:none}.section.active{display:block}
+h1{font-size:25px;color:var(--navy)}.sub{color:var(--muted);font-size:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:22px}
+.panel-head{padding:20px 23px;border-bottom:1px solid var(--line)}.panel-head h3{margin:0;font-size:13px;color:var(--navy)}
+.panel-body{padding:23px}.field{margin-bottom:18px}.field label{display:block;font-size:11px;font-weight:bold;margin-bottom:9px}
+.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid #e0e6ec;border-radius:5px;font-size:12px}
+.field textarea{min-height:120px}.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.primary,.secondary,.danger{border:0;border-radius:5px;padding:12px 17px;font-size:11px;font-weight:bold}
+.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f7;color:var(--navy)}.danger{background:#fff0f1;color:var(--red)}
+.preview{width:100%;aspect-ratio:16/10;object-fit:cover;background:#edf1f5;display:block;margin:12px 0}
+video.preview{aspect-ratio:16/9;background:#000}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.card{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.thumb{aspect-ratio:16/10;background:#edf1f5}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.card-info{padding:15px}.card-info h4{font-size:12px;margin:0 0 8px}.card-info p{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1}
+#loginBox{position:fixed;inset:0;background:#071927;z-index:100;display:grid;place-items:center;padding:18px}
+.login-card{background:#fff;width:100%;max-width:400px;border-radius:10px;padding:32px}
+.toast{position:fixed;bottom:25px;right:25px;background:#102b40;color:#fff;padding:14px 20px;border-radius:6px;font-size:11px;display:none;z-index:120}
+@media(max-width:700px){.sidebar{display:none}.main{margin:0;padding:22px 14px}.grid,.row{grid-template-columns:1fr}}
+</style></head><body>
 
-<div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+<div id="loginBox"><div class="login-card"><div class="logo">JAVA GLASS<small>ADMIN LOGIN</small></div>
+<div class="field"><label>EMAIL</label><input id="loginEmail" type="email"></div>
+<div class="field"><label>PASSWORD</label><input id="loginPassword" type="password"></div>
+<button class="primary" style="width:100%" onclick="login()">LOGIN</button>
+<p class="sub">Tumia email na password ulizotengeneza Firebase Authentication.</p></div></div>
 
-<aside class="sidebar" id="sidebar">
-<div class="logo">JAVA GLASS<small>CONTENT MANAGEMENT</small></div>
-
-<div class="nav-label">WORKSPACE</div>
-<button class="nav active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
-<button class="nav" data-page="editor"><span class="ico">✎</span> Content Studio</button>
-<button class="nav" data-page="products"><span class="ico">▤</span> All Products</button>
-<button class="nav" data-page="media"><span class="ico">▧</span> Media Library</button>
-
-<div class="nav-label">MANAGEMENT</div>
-<button class="nav" data-page="categories"><span class="ico">▦</span> Categories</button>
-<button class="nav" data-page="settings"><span class="ico">⚙</span> Settings</button>
-
-<div class="sidebar-bottom">
-<div class="profile">
-<div class="avatar">JG</div>
-<div><b>JAVA GLASS ADMIN</b><small>Content Manager</small></div>
-</div>
-</div>
-</aside>
+<aside class="sidebar"><div class="logo">JAVA GLASS<small>CONTENT MANAGEMENT</small></div>
+<button class="nav active" data-page="editor" onclick="showPage('editor')">Content Studio</button>
+<button class="nav" data-page="products" onclick="showPage('products')">All Products</button>
+<button class="nav" data-page="website" onclick="showPage('website')">Website Images</button>
+<button class="nav" data-page="settings" onclick="showPage('settings')">Contact Settings</button>
+<button class="nav" onclick="firebase.auth().signOut()">Logout</button></aside>
 
 <main class="main">
-<header class="topbar">
-<div class="top-left">
-<button class="menu" onclick="toggleMenu()">☰</button>
-<div class="breadcrumb">JAVA GLASS / <b id="crumb">Dashboard</b></div>
-</div>
-<div class="top-right">
-<span class="status">● LOCAL WORKSPACE</span>
-<div class="top-avatar">JG</div>
-</div>
-</header>
+<section class="section active" id="editor"><h1 id="editorHeading">Create New Content</h1><p class="sub">Picha na video ni tofauti, kila moja unaweza kuifuta kivyake.</p>
+<div class="panel"><div class="panel-head"><h3>Content Information</h3></div><div class="panel-body">
+<div class="field"><label>TITLE *</label><input id="pName"></div>
+<div class="row"><div class="field"><label>CATEGORY *</label><select id="pCategory"></select></div>
+<div class="field"><label>STATUS</label><select id="pStatus"><option value="published">Published</option><option value="draft">Draft</option></select></div></div>
+<div class="field"><label>DESCRIPTION *</label><textarea id="pDescription"></textarea></div>
 
-<div class="content">
+<div class="field"><label>PRODUCT IMAGE</label><input type="file" accept="image/*" onchange="uploadProductMedia(this,'image')">
+<img id="imagePreview" class="preview" style="display:none">
+<button class="danger" onclick="deleteProductMedia('image')">FUTA PICHA</button></div>
 
-<!-- DASHBOARD -->
-<section class="section active" id="dashboard">
-<div class="page-heading">
-<div><h1>Dashboard Overview</h1><p>Welcome back. Manage your company's digital presentation.</p></div>
-<button class="primary" onclick="newProduct()">＋ CREATE CONTENT</button>
-</div>
+<div class="field"><label>PRODUCT VIDEO</label><input type="file" accept="video/*" onchange="uploadProductMedia(this,'video')">
+<video id="videoPreview" class="preview" controls style="display:none"></video>
+<button class="danger" onclick="deleteProductMedia('video')">FUTA VIDEO</button></div>
 
-<div class="welcome-card">
-<small>JAVA GLASS · PURE GLASS SOLUTIONS</small>
-<h2>Your Content. Your Brand. Your Vision.</h2>
-<p>Manage products, publish architectural projects, upload media and present the quality of JAVA GLASS to customers.</p>
-<button class="secondary" onclick="showPage('editor')">OPEN CONTENT STUDIO →</button>
-</div>
+<div class="field"><label>YOUTUBE URL (optional)</label><input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..."></div>
+<div class="actions"><button class="primary" onclick="saveProduct()">SAVE CONTENT</button>
+<button class="secondary" onclick="resetEditor()">CLEAR FORM</button></div>
+</div></div></section>
 
-<div class="stats" style="margin-top:22px">
-<div class="stat"><div class="stat-top">TOTAL CONTENT <span class="stat-icon">▤</span></div><strong id="totalCount">0</strong><small>All saved products and projects</small></div>
-<div class="stat"><div class="stat-top">PUBLISHED <span class="stat-icon">◉</span></div><strong id="publishedCount">0</strong><small>Visible to customers</small></div>
-<div class="stat"><div class="stat-top">DRAFTS <span class="stat-icon">✎</span></div><strong id="draftCount">0</strong><small>Not yet published</small></div>
-<div class="stat"><div class="stat-top">CATEGORIES <span class="stat-icon">▦</span></div><strong id="categoryCount">0</strong><small>Content classifications</small></div>
-</div>
+<section class="section" id="products"><h1>All Content</h1>
+<button class="primary" onclick="newProduct()">＋ ADD CONTENT</button><div style="height:18px"></div>
+<div class="grid" id="productGrid"></div></section>
 
-<div class="dashboard-grid">
-<div class="panel">
-<div class="panel-head"><div><h3>Recently Updated Content</h3><p>Your latest products and projects</p></div><button class="secondary" onclick="showPage('products')">VIEW ALL</button></div>
-<div class="panel-body" id="recentActivity"></div>
-</div>
-<div class="panel">
-<div class="panel-head"><div><h3>Quick Actions</h3><p>Manage your content efficiently</p></div></div>
-<div class="panel-body">
-<div class="activity" onclick="newProduct()" style="cursor:pointer"><div class="activity-icon">✚</div><div><b>Create New Product</b><small>Add a product or service description</small></div></div>
-<div class="activity" onclick="showPage('media')" style="cursor:pointer"><div class="activity-icon">▧</div><div><b>Manage Media</b><small>Review your uploaded photos and videos</small></div></div>
-<div class="activity" onclick="showPage('categories')" style="cursor:pointer"><div class="activity-icon">▦</div><div><b>Manage Categories</b><small>Organise your product collection</small></div></div>
-</div>
-</div>
-</div>
-</section>
+<section class="section" id="website"><h1>Website Images</h1><p class="sub">Hizi ndizo picha za default za mteja. Unaweza kuzibadilisha au kuzifuta.</p>
+<div id="siteImages"></div></section>
 
-<!-- CONTENT EDITOR -->
-<section class="section" id="editor">
-<div class="page-heading">
-<div><h1 id="editorHeading">Create New Content</h1><p>Prepare a professional presentation for your customers.</p></div>
-<button class="secondary" onclick="showPage('products')">← BACK TO CONTENT</button>
-</div>
+<section class="section" id="settings"><h1>Contact Settings</h1><p class="sub">Namba hizi ndizo zitaonekana kwa mteja. Hazipo ndani ya code.</p>
+<div class="panel"><div class="panel-body">
+<div class="field"><label>PHONE NUMBER 1</label><input id="setPhone" placeholder="+255 ..."></div>
+<div class="field"><label>PHONE NUMBER 2</label><input id="setPhone2" placeholder="+255 ..."></div>
+<div class="field"><label>WHATSAPP NUMBER</label><input id="setWhatsapp" placeholder="255..."></div>
+<div class="field"><label>LOCATION</label><input id="setLocation"></div>
+<button class="primary" onclick="saveSettings()">SAVE CONTACTS</button>
+</div></div></section>
+</main><div class="toast" id="toast"></div>
 
-<div class="editor-grid">
-<div>
-<div class="panel">
-<div class="panel-head"><div><h3>Content Information</h3><p>Enter the product details in English or Kiswahili.</p></div></div>
-<div class="panel-body">
-<div class="field"><label>PRODUCT / PROJECT TITLE *</label><input id="pName" placeholder="e.g. Premium Tempered Glass"></div>
-<div class="row-fields">
-<div class="field"><label>CATEGORY *</label><select id="pCategory"></select></div>
-<div class="field"><label>MEDIA TYPE *</label><select id="pType" onchange="mediaTypeChanged()"><option value="image">Image / Photo</option><option value="video">Uploaded Video</option><option value="youtube">YouTube Video</option></select></div>
-</div>
-<div class="field"><label>DESCRIPTION *</label><textarea id="pDescription" placeholder="Describe the product, its features, application and benefits..."></textarea><small>Write in English or Kiswahili. The customer website will display the selected language.</small></div>
-
-<div class="field" id="uploadArea">
-<label>FEATURED MEDIA *</label>
-<label class="upload" for="pFile">
-<div class="upload-icon">⇧</div>
-<b>Click to upload media</b>
-<p>Large product images and video files supported.<br>Recommended image ratio: 16:9</p>
-<input id="pFile" type="file" accept="image/*" onchange="fileSelected(this)">
-</label>
-<div id="mediaPreview"></div>
-</div>
-<div class="field" id="youtubeArea" style="display:none">
-<label>YOUTUBE VIDEO URL *</label>
-<input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
-<small>Paste the YouTube video link. The customer can watch it directly on the website.</small>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<div class="panel-head"><div><h3>Publishing</h3><p>Control when your content becomes visible.</p></div></div>
-<div class="panel-body">
-<div class="switch-row"><span>Publish immediately</span><input type="checkbox" class="switch" id="publishNow" checked></div>
-<div class="switch-row"><span>Feature this content</span><input type="checkbox" class="switch" id="featured"></div>
-<p style="font-size:10px;color:#83909d;line-height:1.8">Published content is visible in the customer website. Drafts remain hidden.</p>
-<div class="editor-actions">
-<button class="primary" onclick="saveProduct()">SAVE CONTENT</button>
-<button class="secondary" onclick="resetEditor()">CLEAR FORM</button>
-</div>
-</div>
-</div>
-</div>
-
-<div>
-<div class="panel">
-<div class="panel-head"><h3>Content Preview</h3></div>
-<div class="panel-body">
-<div style="background:#f2f5f8;padding:12px;border-radius:5px">
-<div id="sidePreview" style="aspect-ratio:16/10;background:#e3eaf0;display:grid;place-items:center;color:#8b9aaa;font-size:12px">MEDIA PREVIEW</div>
-<h4 id="previewTitle" style="font-size:14px">Your product title</h4>
-<p id="previewDesc" style="font-size:10px;line-height:1.8;color:#83909d">Your product description will appear here.</p>
-</div>
-</div>
-</div>
-<div class="panel">
-<div class="panel-head"><h3>Editorial Guidelines</h3></div>
-<div class="panel-body">
-<p style="font-size:11px;line-height:1.9;color:#758493">• Use clear professional titles.<br>• Upload high-quality product photos.<br>• Explain the purpose and benefits.<br>• Use relevant categories.<br>• Preview before publishing.<br>• Avoid mixing languages in one description.</p>
-</div>
-</div>
-</div>
-</div>
-</section>
-
-<!-- ALL PRODUCTS -->
-<section class="section" id="products">
-<div class="page-heading">
-<div><h1>All Content</h1><p>Manage every product, project and service presentation.</p></div>
-<button class="primary" onclick="newProduct()">＋ ADD CONTENT</button>
-</div>
-<div class="products-toolbar">
-<input id="searchProducts" placeholder="Search content..." oninput="renderProducts()">
-<select id="filterStatus" onchange="renderProducts()"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select>
-<select id="filterCategory" onchange="renderProducts()"><option value="all">All categories</option></select>
-</div>
-<div class="media-grid" id="productGrid"></div>
-</section>
-
-<!-- MEDIA LIBRARY -->
-<section class="section" id="media">
-<div class="page-heading">
-<div><h1>Media Library</h1><p>Browse the images and videos attached to your content.</p></div>
-<button class="primary" onclick="newProduct()">＋ ADD MEDIA</button>
-</div>
-<div class="products-toolbar">
-<input id="searchMedia" placeholder="Search media..." oninput="renderMedia()">
-<select id="mediaFilter" onchange="renderMedia()"><option value="all">All media</option><option value="image">Photos</option><option value="video">Videos</option><option value="youtube">YouTube</option></select>
-</div>
-<div class="media-grid" id="mediaGrid"></div>
-</section>
-
-<!-- CATEGORIES -->
-<section class="section" id="categories">
-<div class="page-heading">
-<div><h1>Categories</h1><p>Organise your products and services.</p></div>
-<button class="primary" onclick="addCategory()">＋ NEW CATEGORY</button>
-</div>
-<div class="panel">
-<div class="panel-head"><h3>Category Management</h3></div>
-<div class="panel-body"><div class="category-list" id="categoryList"></div></div>
-</div>
-</section>
-
-<!-- SETTINGS -->
-<section class="section" id="settings">
-<div class="page-heading"><div><h1>Workspace Settings</h1><p>Basic settings for your JAVA GLASS content workspace.</p></div></div>
-<div class="panel">
-<div class="panel-head"><h3>Company Information</h3></div>
-<div class="panel-body">
-<div class="field"><label>COMPANY NAME</label><input value="JAVA GLASS"></div>
-<div class="field"><label>TAGLINE</label><input value="PURE GLASS SOLUTIONS"></div>
-<div class="field"><label>LOCATION</label><input value="Dar es Salaam, Tanzania"></div>
-<div class="field"><label>WHATSAPP</label><input value="+255 610 100 385"></div>
-<p style="font-size:10px;color:#83909d;line-height:1.8">These are workspace display settings. Cloud synchronisation and shared account authentication will be configured when Firebase or Supabase is connected.</p>
-</div>
-</div>
-<div class="panel">
-<div class="panel-head"><h3>Storage Information</h3></div>
-<div class="panel-body">
-<p style="font-size:11px;color:#83909d;line-height:1.8">Current storage: Browser IndexedDB.<br>Database: JavaGlassShowcase.<br>Shared cloud storage: Not connected.<br>Customer website and Admin must use the same database origin to share locally saved content.</p>
-</div>
-</div>
-</section>
-
-</div>
-</main>
-
-<div class="toast" id="toast"></div>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const DB_NAME='JavaGlassShowcase';
-let db,products=[],categories=['Tempered Glass','Non-Tempered Glass','Glass Processing','Shower Glass','Glass Doors','Glass Windows','Glass Partitions','Mirrors','Accessories'];
-let editingId=null,selectedFile=null,previewURL=null;
-
-const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-
-function notify(message){
-let t=$('toast');t.textContent=message;t.classList.add('show');
-setTimeout(()=>t.classList.remove('show'),2800);
+firebase.initializeApp({apiKey:"AIzaSyDnbg7QVV-2_sfMNYpq1CDPxv2QylZvZHM",authDomain:"website-ea670.firebaseapp.com",projectId:"website-ea670",storageBucket:"website-ea670.firebasestorage.app",messagingSenderId:"483956857495",appId:"1:483956857495:web:1251fb19f930ddfad127d2"});
+const db=firebase.firestore(),$=id=>document.getElementById(id);
+const CLOUD_NAME='n7x3izag',UPLOAD_PRESET='website_video';
+let products=[],editingId=null,imageUrl='',videoUrl='',site={};
+let categories=['Tempered Glass','Non-Tempered Glass','Glass Processing','Shower Glass','Glass Doors','Glass Windows','Glass Partitions','Mirrors','Accessories'];
+function notify(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2800)}
+function showPage(p){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(p).classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p))}
+async function login(){try{await firebase.auth().signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}
+catch(e){alert('Login imeshindikana. Angalia email na password.')}}
+firebase.auth().onAuthStateChanged(u=>{$('loginBox').style.display=u?'none':'grid';if(u){loadProducts();loadSettings()}});
+async function uploadCloudinary(file){
+ const fd=new FormData();fd.append('file',file);fd.append('upload_preset',UPLOAD_PRESET);
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:'POST',body:fd});
+ const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'Upload failed');return d.secure_url;
 }
-function toggleMenu(){
-$('sidebar').classList.toggle('open');
-$('mobileOverlay').classList.toggle('show');
-}
-function showPage(page){
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-$(page).classList.add('active');
-document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
-$('crumb').textContent=page==='editor'?'Content Studio':page.charAt(0).toUpperCase()+page.slice(1);
-$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('show');
-if(page==='dashboard')renderDashboard();
-if(page==='products')renderProducts();
-if(page==='media')renderMedia();
-if(page==='categories')renderCategories();
-}
-document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>showPage(n.dataset.page));
-
-function openDB(){
-return new Promise((resolve,reject)=>{
-let request=indexedDB.open(DB_NAME,1);
-request.onupgradeneeded=()=>{
-let d=request.result;
-if(!d.objectStoreNames.contains('products'))d.createObjectStore('products',{keyPath:'id'});
-if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'});
-};
-request.onsuccess=()=>{db=request.result;resolve()};
-request.onerror=()=>reject(request.error);
-});
-}
-function getAll(){
-return new Promise((resolve,reject)=>{
-let r=db.transaction('products','readonly').objectStore('products').getAll();
-r.onsuccess=()=>resolve(r.result||[]);
-r.onerror=()=>reject(r.error);
-});
-}
-function saveRecord(record){
-return new Promise((resolve,reject)=>{
-let tx=db.transaction('products','readwrite');
-tx.objectStore('products').put(record);
-tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-});
-}
-function deleteRecord(id){
-return new Promise((resolve,reject)=>{
-let tx=db.transaction('products','readwrite');
-tx.objectStore('products').delete(id);
-tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-});
-}
-async function refresh(){
-products=await getAll();
-renderDashboard();renderProducts();renderMedia();renderCategories();updateCategorySelects();
-}
-function updateCategorySelects(){
-let editor=$('pCategory'),filter=$('filterCategory');
-let old=editor.value,oldFilter=filter.value;
-editor.innerHTML='';
-categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;editor.appendChild(o)});
-filter.innerHTML='<option value="all">All categories</option>';
-categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;filter.appendChild(o)});
-editor.value=old||categories[0];
-filter.value=oldFilter||'all';
-}
-function renderDashboard(){
-$('totalCount').textContent=products.length;
-$('publishedCount').textContent=products.filter(p=>p.status==='published').length;
-$('draftCount').textContent=products.filter(p=>p.status==='draft').length;
-$('categoryCount').textContent=new Set(products.map(p=>p.category)).size;
-let recent=[...products].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5);
-let box=$('recentActivity');box.innerHTML='';
-if(!recent.length){box.innerHTML='<div class="empty">No content yet.<p>Create your first product to get started.</p></div>';return}
-recent.forEach(p=>{
-let el=document.createElement('div');el.className='activity';
-let icon=document.createElement('div');icon.className='activity-icon';icon.textContent=p.type==='image'?'▧':'▶';
-let info=document.createElement('div');let b=document.createElement('b');b.textContent=p.name;
-let sm=document.createElement('small');sm.textContent=p.category+' · '+p.status;
-info.append(b,sm);el.append(icon,info);box.appendChild(el);
-});
-}
-function renderProducts(){
-let grid=$('productGrid');grid.innerHTML='';
-let q=$('searchProducts').value.toLowerCase();
-let status=$('filterStatus').value,cat=$('filterCategory').value;
-let list=products.filter(p=>(p.name||'').toLowerCase().includes(q)&&
-(status==='all'||p.status===status)&&(cat==='all'||p.category===cat));
-if(!list.length){grid.innerHTML='<div class="empty">No matching content.<p>Create a new product or change your search.</p></div>';return}
-list.forEach(p=>grid.appendChild(makeCard(p)));
-}
-function makeCard(p){
-let card=document.createElement('article');card.className='media-card';
-let thumb=document.createElement('div');thumb.className='media-thumb';
-let label=document.createElement('span');label.className='media-type';label.textContent=p.type.toUpperCase();
-thumb.appendChild(label);
-if(p.type==='image'){
-let im=document.createElement('img');im.src=p.data;thumb.appendChild(im);
-}else if(p.type==='video'){
-let v=document.createElement('video');v.src=p.data;v.muted=true;thumb.appendChild(v);
-}else{
-let t=document.createElement('div');t.style.cssText='height:100%;display:grid;place-items:center;font-size:32px;color:#b13c3c';t.textContent='▶';thumb.appendChild(t);
-}
-let info=document.createElement('div');info.className='media-info';
-let title=document.createElement('h4');title.textContent=p.name;
-let sub=document.createElement('p');sub.textContent=p.category+' · '+p.status.toUpperCase();
-let actions=document.createElement('div');actions.className='media-buttons';
-let edit=document.createElement('button');edit.className='secondary';edit.textContent='EDIT';edit.onclick=()=>editProduct(p.id);
-let del=document.createElement('button');del.className='danger';del.textContent='DELETE';del.onclick=()=>removeProduct(p.id);
-actions.append(edit,del);info.append(title,sub,actions);card.append(thumb,info);return card;
-}
-function renderMedia(){
-let grid=$('mediaGrid');grid.innerHTML='';
-let q=$('searchMedia').value.toLowerCase(),type=$('mediaFilter').value;
-let list=products.filter(p=>(p.name||'').toLowerCase().includes(q)&&(type==='all'||p.type===type));
-if(!list.length){grid.innerHTML='<div class="empty">Your media library is empty.<p>Upload content using Content Studio.</p></div>';return}
-list.forEach(p=>grid.appendChild(makeCard(p)));
-}
-function renderCategories(){
-let box=$('categoryList');box.innerHTML='';
-categories.forEach(c=>{
-let count=products.filter(p=>p.category===c).length;
-let item=document.createElement('div');item.className='category-item';
-let name=document.createElement('b');name.textContent=c;
-let small=document.createElement('small');small.textContent=count+' content items';
-let del=document.createElement('button');del.className='danger';del.textContent='REMOVE';
-del.onclick=()=>removeCategory(c);
-item.append(name,small,del);box.appendChild(item);
-});
-}
-function addCategory(){
-let c=prompt('Enter the new category name:');
-if(!c||!c.trim())return;
-c=c.trim();
-if(categories.some(x=>x.toLowerCase()===c.toLowerCase()))return notify('Category already exists.');
-categories.push(c);updateCategorySelects();renderCategories();notify('Category added.');
-}
-function removeCategory(c){
-if(products.some(p=>p.category===c))return alert('This category contains products. Move or delete those products first.');
-if(!confirm('Remove category '+c+'?'))return;
-categories=categories.filter(x=>x!==c);updateCategorySelects();renderCategories();notify('Category removed.');
-}
-function newProduct(){
-resetEditor();showPage('editor');
-}
-function resetEditor(){
-editingId=null;selectedFile=null;
-$('editorHeading').textContent='Create New Content';
-$('pName').value='';$('pDescription').value='';
-$('pType').value='image';$('pFile').value='';
-$('youtubeUrl').value='';$('publishNow').checked=true;
-$('featured').checked=false;$('mediaPreview').innerHTML='';
-$('sidePreview').textContent='MEDIA PREVIEW';
-$('previewTitle').textContent='Your product title';
-$('previewDesc').textContent='Your product description will appear here.';
-mediaTypeChanged();
-}
-function mediaTypeChanged(){
-let type=$('pType').value;
-$('uploadArea').style.display=type==='youtube'?'none':'block';
-$('youtubeArea').style.display=type==='youtube'?'block':'none';
-$('pFile').accept=type==='image'?'image/*':'video/*';
-}
-function fileSelected(input){
-let file=input.files[0];if(!file)return;
-let type=$('pType').value;
-if(type==='image'&&!file.type.startsWith('image/'))return alert('Please select an image.');
-if(type==='video'&&!file.type.startsWith('video/'))return alert('Please select a video.');
-let max=type==='image'?40:30;
-if(file.size>max*1024*1024)return alert('Maximum local prototype file size is '+max+' MB. For larger media, cloud storage will be required.');
-selectedFile=file;
-let url=URL.createObjectURL(file);
-previewURL=url;
-$('mediaPreview').innerHTML='';
-let el=type==='image'?document.createElement('img'):document.createElement('video');
-el.src=url;el.className='preview-media';
-if(type==='video')el.controls=true;
-$('mediaPreview').appendChild(el);
-$('sidePreview').innerHTML='';
-let clone=el.cloneNode(true);clone.style.cssText='width:100%;height:100%;object-fit:contain';
-$('sidePreview').appendChild(clone);
-}
-$('pName').addEventListener('input',()=>$('previewTitle').textContent=$('pName').value||'Your product title');
-$('pDescription').addEventListener('input',()=>$('previewDesc').textContent=$('pDescription').value||'Your product description will appear here');
-
-function fileToDataURL(file){
-return new Promise((resolve,reject)=>{
-let reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
-});
+function loadProducts(){db.collection('products').onSnapshot(s=>{
+ products=s.docs.map(d=>({id:d.id,...d.data()}));
+ categories=[...new Set([...categories,...products.map(p=>p.category).filter(Boolean)])];
+ $('pCategory').innerHTML=categories.map(c=>`<option>${c}</option>`).join('');
+ renderProducts();
+})}
+function renderProducts(){$('productGrid').innerHTML='';products.forEach(p=>{
+ const card=document.createElement('article');card.className='card';
+ const th=document.createElement('div');th.className='thumb';
+ if(p.imageUrl){const i=document.createElement('img');i.src=p.imageUrl;th.appendChild(i)}
+ else if(p.videoUrl){const v=document.createElement('video');v.src=p.videoUrl;v.muted=true;th.appendChild(v)}
+ const info=document.createElement('div');info.className='card-info';
+ const h=document.createElement('h4');h.textContent=p.name||'';
+ const s=document.createElement('p');s.textContent=(p.category||'')+' · '+(p.status||'');
+ const a=document.createElement('div');a.className='actions';
+ const e=document.createElement('button');e.className='secondary';e.textContent='EDIT';e.onclick=()=>editProduct(p.id);
+ const d=document.createElement('button');d.className='danger';d.textContent='DELETE';d.onclick=()=>removeProduct(p.id);
+ a.append(e,d);info.append(h,s,a);card.append(th,info);$('productGrid').appendChild(card);
+})}
+async function uploadProductMedia(input,kind){const f=input.files[0];if(!f)return;notify('Ina-upload...');
+ try{const url=await uploadCloudinary(f);
+ if(kind==='image'){imageUrl=url;$('imagePreview').src=url;$('imagePreview').style.display='block'}
+ else{videoUrl=url;$('videoPreview').src=url;$('videoPreview').style.display='block'}
+ notify('Upload imekamilika. Bonyeza SAVE CONTENT.')}catch(e){alert(e.message)}}
+function deleteProductMedia(kind){
+ if(kind==='image'){imageUrl='';$('imagePreview').style.display='none';$('imagePreview').removeAttribute('src')}
+ else{videoUrl='';$('videoPreview').pause();$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src')}
+ notify('Imefutwa. Bonyeza SAVE CONTENT kukamilisha.');
 }
 async function saveProduct(){
-let name=$('pName').value.trim(),description=$('pDescription').value.trim();
-let category=$('pCategory').value,type=$('pType').value;
-if(!name||!description||!category)return alert('Please complete the title, category and description.');
-let old=products.find(p=>p.id===editingId);
-let data=old?.data||'';
-if(type==='youtube'){
-data=$('youtubeUrl').value.trim();
-if(!data)return alert('Please enter the YouTube URL.');
-try{let u=new URL(data);if(!['youtube.com','www.youtube.com','youtu.be','m.youtube.com'].includes(u.hostname))throw 0}catch(e){return alert('Enter a valid YouTube URL.')}
-}else if(selectedFile){
-try{data=await fileToDataURL(selectedFile)}catch(e){return alert('Unable to read the selected file.')}
-}else if(!old||old.type!==type){
-return alert('Please upload the required media.');
+ const name=$('pName').value.trim(),description=$('pDescription').value.trim();
+ if(!name||!description)return alert('Jaza title na description.');
+ const ref=editingId?db.collection('products').doc(editingId):db.collection('products').doc();
+ await ref.set({name,description,category:$('pCategory').value,status:$('pStatus').value,
+ imageUrl,videoUrl,youtubeUrl:$('youtubeUrl').value.trim(),
+ updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ notify('Imesave-iwa Firebase.');resetEditor();showPage('products');
 }
-let now=Date.now();
-let record={
-id:editingId||uid(),name,description,category,type,data,
-status:$('publishNow').checked?'published':'draft',
-featured:$('featured').checked,
-createdAt:old?.createdAt||now,updatedAt:now
-};
-try{
-await saveRecord(record);
-notify(editingId?'Content updated successfully.':'Content saved successfully.');
-await refresh();resetEditor();showPage('products');
-}catch(e){alert('Unable to save. Browser storage may be full. Use cloud storage for large media files.')}
-}
-async function editProduct(id){
-let p=products.find(x=>x.id===id);if(!p)return;
-editingId=id;selectedFile=null;
-showPage('editor');
-$('editorHeading').textContent='Edit Content';
-$('pName').value=p.name;$('pDescription').value=p.description;
-updateCategorySelects();$('pCategory').value=p.category;
-$('pType').value=p.type;$('publishNow').checked=p.status==='published';
-$('featured').checked=!!p.featured;
-mediaTypeChanged();
-if(p.type==='youtube')$('youtubeUrl').value=p.data;
-else{
-$('mediaPreview').innerHTML='';
-let el=p.type==='image'?document.createElement('img'):document.createElement('video');
-el.src=p.data;el.className='preview-media';
-if(p.type==='video')el.controls=true;
-$('mediaPreview').appendChild(el);
-$('sidePreview').innerHTML='';let clone=el.cloneNode(true);clone.style.cssText='width:100%;height:100%;object-fit:contain';$('sidePreview').appendChild(clone);
-}
-$('previewTitle').textContent=p.name;$('previewDesc').textContent=p.description;
-}
-async function removeProduct(id){
-if(!confirm('Are you sure you want to delete this content?'))return;
-try{await deleteRecord(id);await refresh();notify('Content deleted.')}catch(e){alert('Unable to delete content.')}
-}
-(async()=>{
-try{
-await openDB();
-await refresh();
-}catch(e){
-alert('Database could not be opened. Please use a modern browser.');
-}
-})();
-</script>
-</body>
-</html>
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;
+ $('editorHeading').textContent='Edit Content';$('pName').value=p.name||'';$('pDescription').value=p.description||'';
+ $('pCategory').value=p.category||categories[0];$('pStatus').value=p.status||'published';$('youtubeUrl').value=p.youtubeUrl||'';
+ imageUrl=p.imageUrl||'';videoUrl=p.videoUrl||'';
+ $('imagePreview').style.display=imageUrl?'block':'none';if(imageUrl)$('imagePreview').src=imageUrl;
+ $('videoPreview').style.display=videoUrl?'block':'none';if(videoUrl)$('videoPreview').src=videoUrl;
+ showPage('editor');}
+async function removeProduct(id){if(confirm('Delete this content?')){await db.collection('products').doc(id).delete();notify('Imefutwa.')}}
+function resetEditor(){editingId=null;imageUrl='';videoUrl='';$('editorHeading').textContent='Create New Content';
+ $('pName').value='';$('pDescription').value='';$('youtubeUrl').value='';
+ $('imagePreview').style.display='none';$('videoPreview').style.display='none'}
+function newProduct(){resetEditor();showPage('editor')}
+const SITE_FIELDS=[['heroImage','Hero Image'],['aboutImage','About Image'],['featureImage','Feature Image']];
+function renderSiteImages(){$('siteImages').innerHTML='';SITE_FIELDS.forEach(([key,label])=>{
+ const panel=document.createElement('div');panel.className='panel';
+ panel.innerHTML=`<div class="panel-head"><h3>${label}</h3></div><div class="panel-body">
+ ${site[key]?`<img class="preview" src="${site[key]}">`:'<p class="sub">Hakuna picha iliyowekwa na Admin, mteja anaona default au hakuna kama umeifuta.</p>'}
+ <input type="file" accept="image/*">
+ <div style="height:12px"></div><button class="danger">FUTA PICHA HII</button></div>`;
+ panel.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;notify('Ina-upload...');
+  try{const url=await uploadCloudinary(f);await db.collection('settings').doc('site').set({[key]:url},{merge:true});notify('Picha imebadilishwa.')}
+  catch(err){alert(err.message)}};
+ panel.querySelector('button').onclick=async()=>{if(confirm('Futa picha hii kwa mteja?')){
+  await db.collection('settings').doc('site').set({[key]:''},{merge:true});notify('Picha imefutwa kwa mteja.')}};
+ $('siteImages').appendChild(panel);
+})}
+function loadSettings(){db.collection('settings').doc('site').onSnapshot(doc=>{
+ site=doc.exists?doc.data():{};renderSiteImages();
+ $('setPhone').value=site.phone||'';$('setPhone2').value=site.phone2||'';
+ $('setWhatsapp').value=site.whatsapp||'';$('setLocation').value=site.location||'Dar es Salaam, Tanzania';
+})}
+async function saveSettings(){await db.collection('settings').doc('site').set({
+ phone:$('setPhone').value.trim(),phone2:$('setPhone2').value.trim(),
+ whatsapp:$('setWhatsapp').value.trim(),location:$('setLocation').value.trim()},{merge:true});
+ notify('Contacts zimesave-iwa.')}
+</script></body></html>
