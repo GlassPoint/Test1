@@ -96,7 +96,7 @@ function notify(m){$('toast').textContent=m;$('toast').style.display='block';set
 function showPage(p){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(p).classList.add('active');
 document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p))}
 async function login(){try{await firebase.auth().signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}
-catch(e){alert('Login imeshindikana. Angalia email na password.')}}
+catch(e){alert(e.code+'\n'+e.message)}}
 firebase.auth().onAuthStateChanged(u=>{$('loginBox').style.display=u?'none':'grid';if(u){loadProducts();loadSettings()}});
 async function uploadCloudinary(file){
  const fd=new FormData();fd.append('file',file);fd.append('upload_preset',UPLOAD_PRESET);
