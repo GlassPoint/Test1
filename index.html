@@ -1,363 +1,805 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JAVA GLASS | Admin Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAVA GLASS | Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--navy:#10283c;--blue:#2468a2;--cyan:#20b9dc;--bg:#f4f6f9;--white:#fff;--ink:#172a3b;--muted:#8794a3;--line:#e9edf2;--green:#169b70;--red:#dc5555}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,textarea,select{font:inherit}button{cursor:pointer}
-.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:white;padding:25px 17px;z-index:20;overflow:auto}
-.logo{font-size:23px;font-weight:900;letter-spacing:1px;padding:8px 10px}.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--cyan);margin-top:7px}
-.side-label{font-size:10px;letter-spacing:2px;color:#7890a5;margin:32px 12px 12px}
-.nav{width:100%;padding:13px 14px;border:0;border-radius:9px;background:transparent;color:#bdcbd7;text-align:left;margin:3px 0;display:flex;gap:13px;align-items:center;font-size:13px}
-.nav .ico{width:20px;text-align:center;font-size:17px}.nav:hover,.nav.active{background:#1e415b;color:white}
-.side-bottom{margin-top:45px;padding:15px;border-top:1px solid #294256;color:#a9bdcc;font-size:12px;line-height:1.8}
+:root{
+ --navy:#071525;--navy2:#0b2138;--blue:#1769ff;
+ --cyan:#20c5e8;--bg:#f4f7fb;--white:#fff;
+ --text:#152338;--muted:#718096;--line:#e7edf4;
+ --green:#10a875;--orange:#f59e0b;--red:#e5484d;
+ --shadow:0 12px 35px rgba(15,35,60,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.login-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:#071525}
+.login-art{padding:65px;display:flex;flex-direction:column;justify-content:space-between;color:white;background:radial-gradient(circle at 80% 20%,#164c70 0,transparent 35%),linear-gradient(145deg,#061321,#0c2942)}
+.login-brand{font-size:25px;font-weight:800;letter-spacing:2px}
+.login-brand span{color:#20c5e8}
+.login-art h1{font:800 clamp(38px,5vw,65px) Manrope;line-height:1.08;max-width:650px}
+.login-art p{color:#a8bed0;max-width:440px;line-height:1.8}
+.login-art small{color:#7592a9}
+.login-side{display:flex;align-items:center;justify-content:center;padding:30px;background:#f5f8fc}
+.login-card{background:white;padding:40px;width:100%;max-width:420px;border-radius:22px;box-shadow:var(--shadow)}
+.login-card h2{font:800 27px Manrope;margin:0 0 8px}
+.login-card p{color:var(--muted);font-size:14px;margin-bottom:28px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:#526176;margin-bottom:7px}
+.field input,.field textarea,.field select,.search-input{
+ width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+ outline:none;background:#fff;color:var(--text);transition:.2s
+}
+.field input:focus,.field textarea:focus,.field select:focus,.search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769ff16}
+.field textarea{min-height:95px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn-primary{background:var(--blue);color:white}
+.btn-dark{background:var(--navy);color:white}
+.btn-light{background:#edf3fa;color:#34445a}
+.btn-danger{background:#fff0f0;color:#d83a43}
+.btn-success{background:#e7f8f1;color:#07865d}
+.btn-small{padding:7px 10px;font-size:12px;border-radius:8px}
+.login-submit{width:100%;padding:14px}
+.login-error{color:#d83a43;font-size:13px;margin-top:12px}
+.app{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:255px;background:var(--navy);color:white;padding:24px 16px;z-index:10;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 28px}
+.brand-logo{width:39px;height:39px;border-radius:11px;background:linear-gradient(135deg,#1769ff,#20c5e8);display:grid;place-items:center;font-size:19px;font-weight:900}
+.brand h3{font:800 15px Manrope;margin:0;letter-spacing:1.4px}
+.brand small{font-size:9px;color:#8ca6bd;letter-spacing:2px}
+.nav-label{font-size:10px;color:#6e879f;font-weight:800;letter-spacing:1.7px;padding:14px 12px 8px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:#a9bbce;font-size:13px;font-weight:600;margin:2px 0;cursor:pointer}
+.nav:hover,.nav.active{background:#132e49;color:white}
+.nav.active{box-shadow:inset 3px 0 var(--cyan)}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #1b354e;padding-top:16px}
+.admin-mini{display:flex;align-items:center;gap:10px;padding:10px}
+.avatar{width:35px;height:35px;border-radius:50%;background:#164c70;display:grid;place-items:center;font-weight:800}
+.admin-mini strong{display:block;font-size:12px}
+.admin-mini small{color:#8ca6bd;font-size:10px}
 .main{margin-left:255px;min-height:100vh}
-.topbar{height:78px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;position:sticky;top:0;z-index:10}
-.search{background:#f5f7fa;border:1px solid var(--line);padding:12px 16px;border-radius:9px;width:min(320px,40vw)}
-.admin{display:flex;gap:12px;align-items:center;font-size:13px}.avatar{width:37px;height:37px;border-radius:50%;background:#dff4fa;color:#12678a;display:grid;place-items:center;font-weight:bold}
-.content{padding:30px 35px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}
-.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.heading h1{font-size:25px;margin:0 0 7px}.heading p{font-size:13px;color:var(--muted);margin:0}
-.btn{border:0;padding:12px 17px;border-radius:8px;background:var(--blue);color:white;font-weight:700;font-size:12px}.btn:hover{filter:brightness(1.08)}.btn.light{background:#edf3f8;color:var(--blue)}.btn.red{background:#fff0f0;color:var(--red)}.btn.green{background:var(--green)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:23px}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:21px}
-.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{background:#eaf5fb;color:var(--blue);padding:9px;border-radius:9px}
-.stat strong{display:block;font-size:29px;margin-top:15px}.stat small{color:var(--muted);font-size:11px}
-.grid-main{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;min-width:0}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.panel-head h3{font-size:15px;margin:0}.panel-head small{color:var(--muted)}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick button{background:#f5f8fb;border:1px solid var(--line);border-radius:10px;padding:18px 8px;text-align:center;color:var(--ink)}
-.quick button b{display:block;font-size:23px;margin-bottom:9px;color:var(--blue)}.quick button span{font-size:11px}
-.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.product{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:white;min-width:0}
-.product-media{aspect-ratio:16/9;background:#e9eff4;overflow:hidden}.product-media img,.product-media video{width:100%;height:100%;object-fit:cover}
-.product-info{padding:14px}.product-info h4{margin:9px 0;font-size:14px}.product-info p{color:var(--muted);font-size:12px;line-height:1.6;min-height:35px}
-.pill{font-size:10px;padding:5px 8px;background:#eaf5fa;color:#226b9b;border-radius:20px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{font-size:10px;padding:8px 10px}
-.field{margin-bottom:17px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
-.field input,.field select,.field textarea{width:100%;padding:13px;border:1px solid #e0e6ec;border-radius:8px;background:white;outline:none}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue)}.field textarea{min-height:130px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
-.upload{border:2px dashed #cbd8e3;background:#f8fafc;border-radius:12px;min-height:160px;display:grid;place-items:center;text-align:center;padding:20px}.upload button{margin-top:10px}
-.preview{aspect-ratio:16/9;background:#edf1f5;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:var(--muted);margin:15px 0}
-.preview img,.preview video{width:100%;height:100%;object-fit:contain}
-.category-row{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
-.empty{padding:40px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
-#toast{position:fixed;bottom:20px;right:20px;background:#10283c;color:white;padding:14px 20px;border-radius:9px;display:none;z-index:100}
-#loginBox{position:fixed;inset:0;background:#071927;z-index:200;display:grid;place-items:center;padding:18px}
-.login-card{background:white;width:100%;max-width:400px;border-radius:12px;padding:32px}.login-card .logo{color:var(--navy);padding:0 0 25px}
-.site-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#edf1f5;margin-bottom:10px}
-@media(max-width:1050px){.sidebar{width:210px}.main{margin-left:210px}.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.product-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.sidebar{width:70px;padding:15px 8px}.logo{font-size:0;padding:10px 0}.logo:before{content:"JG";font-size:22px}.logo small,.side-label,.nav .navtext,.side-bottom{display:none}
-.nav{justify-content:center;padding:14px 5px}.nav .ico{font-size:19px}.main{margin-left:70px}.topbar{padding:0 13px;height:65px}.search{width:140px;font-size:11px}
-.content{padding:20px 12px}.heading h1{font-size:20px}.heading{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:24px}
-.product-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.quick{grid-template-columns:1fr 1fr}}
+.topbar{height:76px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}
+.topbar h2{font:800 19px Manrope;margin:0}
+.top-actions{display:flex;align-items:center;gap:12px}
+.status-pill{background:#e8f8f1;color:#07865d;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:800}
+.mobile-menu{display:none}
+.content{padding:30px 34px;max-width:1600px;margin:auto}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+.page-head h1{font:800 25px Manrope;margin:0 0 5px}
+.page-head p{font-size:13px;color:var(--muted);margin:0}
+.grid{display:grid;gap:18px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px}
+.stat-card,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 15px #0b213808}
+.stat-card{padding:20px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:38px;height:38px;border-radius:11px;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;font-size:17px}
+.stat-card small{color:var(--muted);font-size:12px;font-weight:600}
+.stat-card h2{font:800 27px Manrope;margin:13px 0 3px}
+.stat-card p{font-size:11px;color:#9aa6b5;margin:0}
+.dashboard-grid{grid-template-columns:1.5fr 1fr}
+.panel{padding:20px;margin-bottom:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.panel-head h3{font:800 15px Manrope;margin:0}
+.panel-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;color:#8290a1;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:12px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid #f0f3f7;font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.product-cell{display:flex;align-items:center;gap:10px;min-width:160px}
+.thumb{width:43px;height:43px;object-fit:cover;border-radius:9px;background:#edf2f7}
+.product-cell strong{display:block;font-size:12px}
+.product-cell small{color:var(--muted);font-size:10px}
+.badge{display:inline-block;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800}
+.badge-green{background:#e6f8f0;color:#07865d}
+.badge-orange{background:#fff5df;color:#ad7100}
+.badge-red{background:#ffeded;color:#c83d45}
+.badge-blue{background:#eaf2ff;color:#1769ff}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;padding:35px;color:#8996a6;font-size:13px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-input{width:230px;padding:10px 12px;font-size:12px}
+.modal-backdrop{position:fixed;inset:0;background:#061321a8;z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.show{display:flex}
+.modal{background:white;width:100%;max-width:680px;max-height:90vh;overflow:auto;border-radius:17px;padding:24px;box-shadow:0 25px 80px #0004}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-head h3{font:800 19px Manrope;margin:0}
+.close{border:0;background:#edf2f7;width:32px;height:32px;border-radius:9px;font-size:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.upload-box{border:1px dashed #b9c8d8;background:#f8fbfe;border-radius:12px;padding:16px;text-align:center}
+.upload-box input{max-width:100%;font-size:12px}
+.preview-img{width:85px;height:75px;object-fit:cover;border-radius:10px;margin-top:10px}
+.settings-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.setting-logo{width:110px;height:85px;object-fit:contain;background:#f3f6fa;border:1px solid var(--line);border-radius:12px;padding:8px}
+.chart-box{height:260px;position:relative}
+.toast{position:fixed;bottom:22px;right:22px;background:#10263d;color:white;padding:13px 18px;border-radius:10px;z-index:60;box-shadow:var(--shadow);font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.loading{opacity:.55;pointer-events:none}
+.detail-box{background:#f7f9fc;padding:13px;border-radius:10px;margin:8px 0;font-size:13px;line-height:1.7}
+#mobileOverlay{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}.topbar{padding:0 17px;height:65px}
+ .mobile-menu{display:block;border:0;background:#edf3fa;border-radius:9px;padding:8px 11px}
+ .content{padding:20px 15px}.page-head{align-items:flex-start;flex-direction:column}
+ .stats{gap:10px}.stat-card{padding:14px}.stat-card h2{font-size:22px}
+ .login-screen{grid-template-columns:1fr}.login-art{display:none}
+ .login-side{min-height:100vh}.login-card{padding:28px 22px}
+ .settings-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}
+ #mobileOverlay{position:fixed;inset:0;background:#0007;z-index:9}
+ #mobileOverlay.show{display:block}
+}
 </style>
 </head>
 <body>
 
-<div id="loginBox"><div class="login-card">
-<div class="logo">JAVA GLASS<small>ADMIN LOGIN</small></div>
-<div class="field"><label>Email</label><input id="loginEmail" type="email"></div>
-<div class="field"><label>Password</label><input id="loginPassword" type="password"></div>
-<button class="btn" style="width:100%" onclick="login()">LOGIN</button>
-</div></div>
-
-<aside class="sidebar">
-<div class="logo">JAVA GLASS<small>CONTENT STUDIO</small></div>
-<div class="side-label">MAIN MENU</div>
-<button class="nav active" data-page="dashboard"><span class="ico">▦</span><span class="navtext">Dashboard</span></button>
-<button class="nav" data-page="products"><span class="ico">▣</span><span class="navtext">Products & Services</span></button>
-<button class="nav" data-page="editor"><span class="ico">＋</span><span class="navtext">Add New Content</span></button>
-<button class="nav" data-page="media"><span class="ico">▧</span><span class="navtext">Media Library</span></button>
-<button class="nav" data-page="categories"><span class="ico">◈</span><span class="navtext">Categories</span></button>
-<div class="side-label">SYSTEM</div>
-<button class="nav" data-page="settings"><span class="ico">⚙</span><span class="navtext">Settings</span></button>
-<button class="nav" onclick="firebase.auth().signOut()"><span class="ico">⎋</span><span class="navtext">Logout</span></button>
-<div class="side-bottom">JAVA GLASS<br>PURE GLASS SOLUTIONS<br><br>Content Management Studio</div>
-</aside>
-
-<main class="main">
-<header class="topbar">
-<input class="search" id="search" placeholder="⌕  Search content..." oninput="renderProducts()">
-<div class="admin"><div class="avatar">JG</div><div><b>Administrator</b><br><small style="color:#8995a2">Content Manager</small></div></div>
-</header>
-<div class="content">
-
-<section class="page active" id="dashboard">
-<div class="heading"><div><h1>Dashboard Overview</h1><p>Welcome to your JAVA GLASS content studio.</p></div>
-<button class="btn" onclick="showPage('editor')">＋ Add New Content</button></div>
-<div class="stats">
-<div class="stat"><div class="stat-top">Total Content <span class="stat-icon">▣</span></div><strong id="total">0</strong><small>All products and services</small></div>
-<div class="stat"><div class="stat-top">Images <span class="stat-icon">▧</span></div><strong id="images">0</strong><small>Uploaded photographs</small></div>
-<div class="stat"><div class="stat-top">Videos <span class="stat-icon">▶</span></div><strong id="videos">0</strong><small>Video content</small></div>
-<div class="stat"><div class="stat-top">Published <span class="stat-icon">✓</span></div><strong id="published">0</strong><small>Visible to customers</small></div>
-</div>
-<div class="grid-main">
-<div class="panel"><div class="panel-head"><h3>Recently Added Content</h3><button class="btn light" onclick="showPage('products')">View All</button></div>
-<div class="product-grid" id="recent"></div></div>
-<div>
-<div class="panel"><div class="panel-head"><h3>Quick Actions</h3></div>
-<div class="quick">
-<button onclick="showPage('editor')"><b>＋</b><span>Add Product</span></button>
-<button onclick="showPage('media')"><b>▧</b><span>Media Library</span></button>
-<button onclick="showPage('categories')"><b>◈</b><span>Categories</span></button>
-</div></div>
-<div class="panel"><div class="panel-head"><h3>Publishing Information</h3></div>
-<p style="font-size:12px;color:#8190a0;line-height:2">Published content inaonekana kwa mteja. Draft inabaki admin tu. Data inakaa Firebase, picha na video Cloudinary.</p></div>
-</div></div>
+<!-- LOGIN -->
+<section id="loginScreen" class="login-screen">
+ <div class="login-art">
+  <div class="login-brand">JAVA <span>GLASS</span></div>
+  <div>
+   <h1>Manage your glass business with clarity.</h1>
+   <p>A central workspace for products, projects, customer quotations and business performance.</p>
+  </div>
+  <small>PURE GLASS SOLUTIONS · ADMIN PORTAL</small>
+ </div>
+ <div class="login-side">
+  <form class="login-card" id="loginForm">
+   <h2>Welcome back.</h2>
+   <p>Sign in to access your administration dashboard.</p>
+   <div class="field"><label>ADMIN EMAIL</label><input id="loginEmail" type="email" placeholder="admin@example.com" required></div>
+   <div class="field"><label>PASSWORD</label><input id="loginPassword" type="password" placeholder="Enter your password" required></div>
+   <button class="btn btn-primary login-submit" type="submit" id="loginBtn">Sign in to dashboard</button>
+   <div id="loginError" class="login-error"></div>
+   <p style="font-size:11px;margin-top:22px;text-align:center">Authorized personnel only · JAVA GLASS</p>
+  </form>
+ </div>
 </section>
 
-<section class="page" id="products">
-<div class="heading"><div><h1>Products & Services</h1><p>Manage your complete glass collection.</p></div><button class="btn" onclick="newContent()">＋ Add Product</button></div>
-<div class="panel"><div class="product-grid" id="allProducts"></div></div>
-</section>
+<!-- APPLICATION -->
+<div id="app" class="app hidden">
+ <div id="mobileOverlay" onclick="toggleSidebar()"></div>
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">
+   <div class="brand-logo">J</div>
+   <div><h3>JAVA GLASS</h3><small>ADMINISTRATION</small></div>
+  </div>
 
-<section class="page" id="editor">
-<div class="heading"><div><h1 id="editorHeading">Create New Content</h1><p>Add a product, service, image or video.</p></div></div>
-<div class="panel">
-<input type="hidden" id="editId">
-<div class="form-grid">
-<div class="field"><label>Product / Service Name</label><input id="name" placeholder="e.g. Tempered Glass"></div>
-<div class="field"><label>Category</label><select id="category"></select></div>
-<div class="field full"><label>Description</label><textarea id="description" placeholder="Write your product description in Kiswahili or English..."></textarea></div>
-<div class="field"><label>Media Type</label><select id="type" onchange="mediaChange()"><option value="image">Photo / Image</option><option value="video">Video Upload</option><option value="youtube">YouTube Video</option></select></div>
-<div class="field"><label>Publishing Status</label><select id="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
-<div class="field full" id="uploadSection">
-<label>Upload Media — 16:9 Recommended</label>
-<div class="upload"><div><div style="font-size:32px">▧</div><b>Select your media file</b><p style="color:#8995a2;font-size:11px">High-resolution images and videos supported</p><button class="btn light" onclick="document.getElementById('file').click()">Browse Files</button></div></div>
-<input type="file" id="file" hidden onchange="previewFile(this)">
-</div>
-<div class="field full" id="youtubeSection" style="display:none"><label>YouTube URL</label><input id="youtube" placeholder="https://www.youtube.com/watch?v=..."></div>
-</div>
-<div class="preview" id="preview">MEDIA PREVIEW — 16:9</div>
-<div class="actions"><button class="btn" onclick="saveContent()">Save Content</button><button class="btn light" onclick="newContent()">Clear Form</button><button class="btn light" onclick="showPage('products')">Cancel</button></div>
-</div>
-</section>
+  <div class="nav-label">WORKSPACE</div>
+  <div class="nav active" data-page="overview"><span class="ico">▦</span> Overview</div>
+  <div class="nav" data-page="products"><span class="ico">◈</span> Products</div>
+  <div class="nav" data-page="projects"><span class="ico">▧</span> Projects</div>
+  <div class="nav" data-page="quotations"><span class="ico">▤</span> Quotations <span id="quoteNavCount" style="margin-left:auto"></span></div>
 
-<section class="page" id="media">
-<div class="heading"><div><h1>Media Library</h1><p>All uploaded photographs and videos.</p></div></div>
-<div class="panel"><div class="product-grid" id="mediaGrid"></div></div>
-</section>
+  <div class="nav-label">BUSINESS</div>
+  <div class="nav" data-page="analytics"><span class="ico">▥</span> Analytics & Reports</div>
+  <div class="nav" data-page="settings"><span class="ico">⚙</span> Website Settings</div>
 
-<section class="page" id="categories">
-<div class="heading"><div><h1>Categories</h1><p>Organize your products and services.</p></div></div>
-<div class="panel">
-<div class="field"><label>New Category</label><div style="display:flex;gap:10px"><input id="newCategory" placeholder="Enter category name"><button class="btn" onclick="addCategory()">Add</button></div></div>
-<div id="categoryList"></div>
+  <div class="sidebar-bottom">
+   <div class="nav" id="logoutBtn"><span class="ico">↪</span> Sign out</div>
+   <div class="admin-mini"><div class="avatar">A</div><div><strong id="adminEmailLabel">Administrator</strong><small>JAVA GLASS ADMIN</small></div></div>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px">
+    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+    <div><h2 id="topTitle">Overview</h2><small style="color:#8290a1;font-size:11px">JAVA GLASS MANAGEMENT SYSTEM</small></div>
+   </div>
+   <div class="top-actions">
+    <span class="status-pill">● SYSTEM ONLINE</span>
+    <button class="btn btn-light btn-small" onclick="refreshCurrent()">↻ Refresh</button>
+   </div>
+  </header>
+
+  <div class="content">
+   <!-- OVERVIEW -->
+   <section class="page" id="page-overview">
+    <div class="page-head">
+     <div><h1>Good day, Admin.</h1><p>Here is what is happening with your business today.</p></div>
+     <button class="btn btn-primary" onclick="showPage('quotations')">View quotations →</button>
+    </div>
+    <div class="grid stats">
+     <div class="stat-card"><div class="stat-top"><small>Total Products</small><div class="stat-icon">◈</div></div><h2 id="statProducts">0</h2><p>Products in catalogue</p></div>
+     <div class="stat-card"><div class="stat-top"><small>Projects</small><div class="stat-icon">▧</div></div><h2 id="statProjects">0</h2><p>Projects recorded</p></div>
+     <div class="stat-card"><div class="stat-top"><small>Total Quotations</small><div class="stat-icon">▤</div></div><h2 id="statQuotes">0</h2><p>Customer requests received</p></div>
+     <div class="stat-card"><div class="stat-top"><small>Pending Requests</small><div class="stat-icon">◷</div></div><h2 id="statPending">0</h2><p>Awaiting your attention</p></div>
+    </div>
+    <div class="grid dashboard-grid">
+     <div class="panel">
+      <div class="panel-head"><div><h3>Quotation Activity</h3><p>Requests received over the last 7 months</p></div></div>
+      <div class="chart-box"><canvas id="overviewChart"></canvas></div>
+     </div>
+     <div class="panel">
+      <div class="panel-head"><div><h3>Quotation Status</h3><p>Current request distribution</p></div></div>
+      <div class="chart-box"><canvas id="statusChart"></canvas></div>
+     </div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><div><h3>Recent Quotations</h3><p>Latest customer enquiries</p></div><button class="btn btn-light btn-small" onclick="showPage('quotations')">View all</button></div>
+     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service</th><th>Reference</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentQuotes"></tbody></table></div>
+    </div>
+   </section>
+
+   <!-- PRODUCTS -->
+   <section class="page hidden" id="page-products">
+    <div class="page-head"><div><h1>Products Catalogue</h1><p>Manage products displayed on your customer website.</p></div><button class="btn btn-primary" onclick="openProductModal()">＋ Add Product</button></div>
+    <div class="panel">
+     <div class="panel-head"><h3>All Products</h3><div class="toolbar"><input class="search-input" id="productSearch" placeholder="Search products..." oninput="renderProducts()"></div></div>
+     <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>3D Model</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+    </div>
+   </section>
+
+   <!-- PROJECTS -->
+   <section class="page hidden" id="page-projects">
+    <div class="page-head"><div><h1>Projects Portfolio</h1><p>Showcase completed glass installations and projects.</p></div><button class="btn btn-primary" onclick="openProjectModal()">＋ Add Project</button></div>
+    <div class="panel">
+     <div class="panel-head"><h3>Project Records</h3><input class="search-input" id="projectSearch" placeholder="Search projects..." oninput="renderProjects()"></div>
+     <div class="table-wrap"><table><thead><tr><th>Project</th><th>Location</th><th>Category</th><th>Completion</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="projectsTable"></tbody></table></div>
+    </div>
+   </section>
+
+   <!-- QUOTATIONS -->
+   <section class="page hidden" id="page-quotations">
+    <div class="page-head"><div><h1>Customer Quotations</h1><p>Review customer requests and follow up with clients.</p></div><button class="btn btn-light" onclick="exportQuotes()">↓ Export CSV</button></div>
+    <div class="panel">
+     <div class="panel-head"><h3>All Requests</h3><div class="toolbar"><input class="search-input" id="quoteSearch" placeholder="Search customer..." oninput="renderQuotes()"><select class="search-input" id="quoteFilter" onchange="renderQuotes()"><option value="">All statuses</option><option>Pending</option><option>Contacted</option><option>Processing</option><option>Completed</option><option>Cancelled</option></select></div></div>
+     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Reference</th><th>Service</th><th>Dimensions</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="quotesTable"></tbody></table></div>
+    </div>
+   </section>
+
+   <!-- ANALYTICS -->
+   <section class="page hidden" id="page-analytics">
+    <div class="page-head"><div><h1>Analytics & Reports</h1><p>Understand customer activity and quotation performance.</p></div><button class="btn btn-light" onclick="loadAll()">↻ Update reports</button></div>
+    <div class="grid stats">
+     <div class="stat-card"><small>Total Requests</small><h2 id="analyticsTotal">0</h2><p>All recorded quotations</p></div>
+     <div class="stat-card"><small>Completed</small><h2 id="analyticsCompleted">0</h2><p>Completed requests</p></div>
+     <div class="stat-card"><small>Conversion Rate</small><h2 id="analyticsRate">0%</h2><p>Completed / total requests</p></div>
+     <div class="stat-card"><small>Website Events</small><h2 id="analyticsEvents">0</h2><p>Recorded analytics events</p></div>
+    </div>
+    <div class="grid dashboard-grid">
+     <div class="panel"><div class="panel-head"><h3>Quotation Trends</h3></div><div class="chart-box"><canvas id="analyticsChart"></canvas></div></div>
+     <div class="panel"><div class="panel-head"><h3>Request Status</h3></div><div class="chart-box"><canvas id="analyticsStatusChart"></canvas></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Reporting Notes</h3></div><p style="font-size:13px;color:#718096;line-height:1.8">Reports are calculated from quotation records and analytics events stored in your Supabase database. Website visitor tracking requires your customer website to insert events into the <b>analytics_events</b> table.</p></div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section class="page hidden" id="page-settings">
+    <div class="page-head"><div><h1>Website Settings</h1><p>Manage your brand identity and public contact information.</p></div><button class="btn btn-primary" onclick="saveSettings()">Save Settings</button></div>
+    <div class="settings-layout">
+     <div class="panel">
+      <div class="panel-head"><h3>Brand Identity</h3></div>
+      <div class="field"><label>COMPANY LOGO</label><div class="upload-box"><img id="logoPreview" class="setting-logo" src="" alt="Logo preview"><br><br><input type="file" id="logoFile" accept="image/*" onchange="previewLogo(this)"><p style="font-size:10px;color:#8794a4">PNG, JPG, SVG or WEBP</p></div></div>
+      <div class="field"><label>COMPANY NAME</label><input id="settingName" placeholder="JAVA GLASS"></div>
+      <div class="field"><label>TAGLINE</label><input id="settingTagline" placeholder="PURE GLASS SOLUTIONS"></div>
+      <div class="field"><label>ADMIN DASHBOARD LANGUAGE</label><select id="adminLanguage"><option value="English">English</option><option value="Kiswahili">Kiswahili</option></select></div>
+     </div>
+     <div class="panel">
+      <div class="panel-head"><h3>Contact Information</h3></div>
+      <div class="field"><label>PHONE NUMBER</label><input id="settingPhone" placeholder="+255..."></div>
+      <div class="field"><label>WHATSAPP NUMBER</label><input id="settingWhatsapp" placeholder="255..."></div>
+      <div class="field"><label>EMAIL ADDRESS</label><input id="settingEmail" type="email" placeholder="info@example.com"></div>
+      <div class="field"><label>BUSINESS ADDRESS</label><textarea id="settingAddress" placeholder="Dar es Salaam, Tanzania"></textarea></div>
+      <div class="field"><label>INSTAGRAM URL</label><input id="settingInstagram" placeholder="https://instagram.com/..."></div>
+      <div class="field"><label>FACEBOOK URL</label><input id="settingFacebook" placeholder="https://facebook.com/..."></div>
+     </div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Database Connection</h3><span class="badge badge-green">Connected when signed in</span></div><p style="font-size:12px;color:#718096">This dashboard uses Supabase for authentication, database records and file storage. Keep your Supabase project keys private and never put a service-role key in this page.</p></div>
+   </section>
+  </div>
+ </main>
 </div>
-</section>
 
-<section class="page" id="settings">
-<div class="heading"><div><h1>System Settings</h1><p>JAVA GLASS workspace configuration.</p></div></div>
-<div class="panel"><h3>Contact Settings</h3>
-<div class="form-grid">
-<div class="field"><label>Phone Number 1</label><input id="setPhone" placeholder="+255 ..."></div>
-<div class="field"><label>Phone Number 2</label><input id="setPhone2" placeholder="+255 ..."></div>
-<div class="field"><label>WhatsApp Number</label><input id="setWhatsapp" placeholder="255..."></div>
-<div class="field"><label>Location</label><input id="setLocation"></div>
+<!-- PRODUCT MODAL -->
+<div class="modal-backdrop" id="productModal">
+ <div class="modal">
+  <div class="modal-head"><h3 id="productModalTitle">Add Product</h3><button class="close" onclick="closeModal('productModal')">×</button></div>
+  <form id="productForm">
+   <input type="hidden" id="productId">
+   <div class="form-grid">
+    <div class="field"><label>PRODUCT NAME *</label><input id="productName" required placeholder="Tempered Glass Door"></div>
+    <div class="field"><label>CATEGORY *</label><input id="productCategory" required placeholder="Tempered Glass"></div>
+    <div class="field full"><label>DESCRIPTION</label><textarea id="productDescription" placeholder="Describe this glass product..."></textarea></div>
+    <div class="field"><label>SPECIFICATIONS</label><textarea id="productSpecs" placeholder="Thickness, finish, use..."></textarea></div>
+    <div class="field"><label>3D MODEL URL (GLB/GLTF)</label><input id="productModel" placeholder="Optional model URL"></div>
+    <div class="field full"><label>PRODUCT IMAGE</label><div class="upload-box"><input type="file" id="productImage" accept="image/*" multiple><p style="font-size:10px;color:#8794a4">Select one or more product images.</p></div></div>
+    <div class="field"><label>FEATURED PRODUCT</label><select id="productFeatured"><option value="false">No</option><option value="true">Yes</option></select></div>
+    <div class="field"><label>VISIBILITY</label><select id="productActive"><option value="true">Visible on website</option><option value="false">Hidden</option></select></div>
+   </div>
+   <div class="form-actions"><button type="button" class="btn btn-light" onclick="closeModal('productModal')">Cancel</button><button class="btn btn-primary" type="submit">Save Product</button></div>
+  </form>
+ </div>
 </div>
-<button class="btn" onclick="saveSettings()">Save Contacts</button></div>
-<div class="panel"><h3>Website Images</h3><div id="siteImages"></div></div>
-<div class="panel"><h3>System Status</h3>
-<p>Storage: Cloudinary</p><p>Database: Firebase Firestore</p><p>Login: Firebase Authentication</p></div>
-</section>
 
+<!-- PROJECT MODAL -->
+<div class="modal-backdrop" id="projectModal">
+ <div class="modal">
+  <div class="modal-head"><h3 id="projectModalTitle">Add Project</h3><button class="close" onclick="closeModal('projectModal')">×</button></div>
+  <form id="projectForm">
+   <input type="hidden" id="projectId">
+   <div class="form-grid">
+    <div class="field"><label>PROJECT TITLE *</label><input id="projectTitle" required placeholder="Luxury Office Partition"></div>
+    <div class="field"><label>LOCATION</label><input id="projectLocation" placeholder="Dar es Salaam"></div>
+    <div class="field"><label>CATEGORY</label><input id="projectCategory" placeholder="Office Glass"></div>
+    <div class="field"><label>COMPLETION DATE</label><input id="projectDate" type="date"></div>
+    <div class="field full"><label>DESCRIPTION</label><textarea id="projectDescription"></textarea></div>
+    <div class="field full"><label>PROJECT IMAGES</label><div class="upload-box"><input type="file" id="projectImages" accept="image/*" multiple></div></div>
+    <div class="field"><label>FEATURED</label><select id="projectFeatured"><option value="false">No</option><option value="true">Yes</option></select></div>
+    <div class="field"><label>VISIBILITY</label><select id="projectActive"><option value="true">Visible</option><option value="false">Hidden</option></select></div>
+   </div>
+   <div class="form-actions"><button type="button" class="btn btn-light" onclick="closeModal('projectModal')">Cancel</button><button class="btn btn-primary" type="submit">Save Project</button></div>
+  </form>
+ </div>
 </div>
-</main>
-<div id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- QUOTATION DETAIL MODAL -->
+<div class="modal-backdrop" id="quoteModal">
+ <div class="modal">
+  <div class="modal-head"><h3>Quotation Details</h3><button class="close" onclick="closeModal('quoteModal')">×</button></div>
+  <div id="quoteDetails"></div>
+  <div class="field"><label>UPDATE STATUS</label><select id="quoteStatus"><option>Pending</option><option>Contacted</option><option>Processing</option><option>Completed</option><option>Cancelled</option></select></div>
+  <div class="form-actions"><button class="btn btn-light" onclick="closeModal('quoteModal')">Close</button><button class="btn btn-primary" onclick="updateQuoteStatus()">Update Status</button></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-firebase.initializeApp({apiKey:"AIzaSyDnbg7QVV-2_sfMNYpq1CDPxv2QylZvZHM",authDomain:"website-ea670.firebaseapp.com",projectId:"website-ea670",storageBucket:"website-ea670.firebasestorage.app",messagingSenderId:"483956857495",appId:"1:483956857495:web:1251fb19f930ddfad127d2"});
-const db=firebase.firestore(),$=id=>document.getElementById(id);
-const CLOUD_NAME='n7x3izag',UPLOAD_PRESET='website_video';
-let items=[],selectedFile=null,site={};
-let categories=['Tempered Glass','Non-Tempered Glass','Glass Doors','Glass Windows','Shower Glass','Mirrors','Partitions','Glass Processing','Accessories'];
+/* =========================================================
+   JAVA GLASS ADMIN DASHBOARD
+   1. Put your Supabase project URL below.
+   2. Put your public anon/publishable key below.
+   3. Do not use the service_role key in this file.
+========================================================= */
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-async function login(){try{await firebase.auth().signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value)}
-catch(e){alert(e.code+'\n'+e.message)}}
-firebase.auth().onAuthStateChanged(u=>{
- $('loginBox').style.display=u?'none':'grid';
- if(u){loadProducts();loadSettings();loadCategories()}
+let db = null;
+let currentUser = null;
+let products = [], projects = [], quotes = [], settings = {};
+let activeQuoteId = null;
+let overviewChart = null, statusChart = null, analyticsChart = null, analyticsStatusChart = null;
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),3000);
+}
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safeDate(value){
+ if(!value)return "—";
+ const d=new Date(value);
+ return isNaN(d)? "—":d.toLocaleDateString();
+}
+function bool(value){return value===true||value==="true";}
+function statusClass(status){
+ const s=String(status||"Pending").toLowerCase();
+ if(s==="completed")return "badge-green";
+ if(s==="cancelled")return "badge-red";
+ if(s==="processing"||s==="contacted")return "badge-blue";
+ return "badge-orange";
+}
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ const page=document.getElementById("page-"+name);
+ if(page)page.classList.remove("hidden");
+ document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===name));
+ const titles={overview:"Overview",products:"Products",projects:"Projects",quotations:"Quotations",analytics:"Analytics & Reports",settings:"Website Settings"};
+ document.getElementById("topTitle").textContent=titles[name]||"Dashboard";
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("mobileOverlay").classList.remove("show");
+ if(name==="analytics")renderAnalytics();
+}
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("mobileOverlay").classList.toggle("show");
+}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function refreshCurrent(){loadAll()}
+
+function setupSupabase(){
+ if(!window.supabase){alert("Supabase library did not load. Check your internet connection.");return false;}
+ if(SUPABASE_URL.includes("YOUR_")||SUPABASE_ANON_KEY.includes("YOUR_")){
+  document.getElementById("loginError").textContent="Please add your Supabase URL and anon key in the code first.";
+  return false;
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ return true;
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(el=>el.addEventListener("click",()=>showPage(el.dataset.page)));
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!db&&!setupSupabase())return;
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;btn.textContent="Signing in...";
+ document.getElementById("loginError").textContent="";
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  currentUser=data.user;
+  const {data:admin,error:adminError}=await db.from("app_admins").select("user_id,role").eq("user_id",currentUser.id).maybeSingle();
+  if(adminError)throw adminError;
+  if(!admin){await db.auth.signOut();throw new Error("This account is not authorized as an administrator.");}
+  await enterApp();
+ }catch(err){
+  document.getElementById("loginError").textContent=err.message||"Login failed.";
+ }finally{
+  btn.disabled=false;btn.textContent="Sign in to dashboard";
+ }
 });
 
-function loadProducts(){
- db.collection('products').onSnapshot(s=>{
-  items=s.docs.map(d=>({id:d.id,...d.data()}));
-  items.sort((a,b)=>(b.created||0)-(a.created||0));
-  updateStats();renderProducts();
- },e=>alert(e.code+'\n'+e.message));
-}
-function loadCategories(){
- db.collection('settings').doc('categories').onSnapshot(doc=>{
-  if(doc.exists&&Array.isArray(doc.data().list)&&doc.data().list.length)categories=doc.data().list;
-  updateCategories();renderCategories();
- });
-}
-async function saveCategories(){
- await db.collection('settings').doc('categories').set({list:categories});
-}
-async function uploadCloudinary(file){
- const fd=new FormData();fd.append('file',file);fd.append('upload_preset',UPLOAD_PRESET);
- const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/auto/upload',{method:'POST',body:fd});
- const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'Upload failed');
- return d.secure_url;
-}
-function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showPage(id){
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- $(id).classList.add('active');
- document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
- if(id==='products'||id==='media')renderProducts();
- if(id==='categories')renderCategories();
-}
-document.querySelectorAll('.nav[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-
-function media(p){
- if(p.type==='image')return `<img src="${safe(p.data)}" alt="">`;
- if(p.type==='video')return `<video src="${safe(p.data)}" muted></video>`;
- return `<div style="height:100%;display:grid;place-items:center;background:#10283c;color:white;font-size:25px">▶ YOUTUBE</div>`;
-}
-function productCard(p){
- return `<article class="product"><div class="product-media">${media(p)}</div>
- <div class="product-info"><span class="pill">${safe(p.category)}</span>
- <h4>${safe(p.name)}</h4><p>${safe(p.description).slice(0,105)}</p>
- <div class="actions"><button class="btn light" onclick="editContent('${p.id}')">Edit</button><button class="btn red" onclick="deleteContent('${p.id}')">Delete</button><span class="pill">${safe(p.status)}</span></div></div></article>`;
-}
-function renderProducts(){
- let q=($('search').value||'').toLowerCase();
- let filtered=items.filter(p=>((p.name||'')+' '+(p.category||'')+' '+(p.description||'')).toLowerCase().includes(q));
- $('allProducts').innerHTML=filtered.map(productCard).join('')||'<div class="empty">No content found.</div>';
- $('mediaGrid').innerHTML=filtered.map(productCard).join('')||'<div class="empty">Media library is empty.</div>';
- $('recent').innerHTML=items.slice(0,3).map(productCard).join('')||'<div class="empty">No content added yet.</div>';
-}
-function updateStats(){
- $('total').textContent=items.length;
- $('images').textContent=items.filter(p=>p.type==='image').length;
- $('videos').textContent=items.filter(p=>p.type!=='image').length;
- $('published').textContent=items.filter(p=>p.status==='published').length;
-}
-function updateCategories(){
- let cur=$('category').value;
- $('category').innerHTML=categories.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
- if(categories.includes(cur))$('category').value=cur;
-}
-function renderCategories(){
- $('categoryList').innerHTML=categories.map((c,i)=>`<div class="category-row"><span>${safe(c)}</span><button class="btn red" onclick="removeCategory(${i})">Delete</button></div>`).join('');
-}
-async function addCategory(){
- let v=$('newCategory').value.trim();if(!v)return;
- if(categories.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('Category already exists');
- categories.push(v);$('newCategory').value='';
- updateCategories();renderCategories();await saveCategories();toast('Category added');
-}
-async function removeCategory(i){
- if(!confirm('Remove category? Existing products will not be deleted.'))return;
- categories.splice(i,1);updateCategories();renderCategories();await saveCategories();
-}
-function mediaChange(){
- let t=$('type').value;
- $('uploadSection').style.display=t==='youtube'?'none':'block';
- $('youtubeSection').style.display=t==='youtube'?'block':'none';
- $('file').accept=t==='image'?'image/*':'video/*';
- selectedFile=null;$('preview').innerHTML='MEDIA PREVIEW — 16:9';
-}
-function previewFile(input){
- let f=input.files[0];if(!f)return;
- let t=$('type').value;
- if(t==='image'&&!f.type.startsWith('image/'))return alert('Choose an image file.');
- if(t==='video'&&!f.type.startsWith('video/'))return alert('Choose a video file.');
- selectedFile=f;
- let url=URL.createObjectURL(f);
- $('preview').innerHTML=t==='image'?`<img src="${url}">`:`<video src="${url}" controls></video>`;
-}
-function newContent(){
- $('editId').value='';$('name').value='';$('description').value='';
- $('youtube').value='';$('type').value='image';$('status').value='published';
- $('file').value='';selectedFile=null;
- $('editorHeading').textContent='Create New Content';
- mediaChange();showPage('editor');
-}
-async function saveContent(){
- let id=$('editId').value;
- let old=items.find(p=>p.id===id);
- let name=$('name').value.trim();
- let type=$('type').value;
- if(!name)return alert('Enter a product name.');
- let data=old?.data||'';
+async function checkSession(){
+ if(!setupSupabase())return;
  try{
-  if(type==='youtube'){
-   data=$('youtube').value.trim();
-   if(!/^https?:\/\//i.test(data))return alert('Enter a valid YouTube URL.');
-  }else if(selectedFile){
-   toast('Ina-upload Cloudinary...');
-   data=await uploadCloudinary(selectedFile);
-  }else if(!old||old.type!==type)return alert('Please select a media file.');
-  let p={name,description:$('description').value.trim(),category:$('category').value,
-   type,data,status:$('status').value,created:old?.created||Date.now(),updated:Date.now()};
-  if(id)await db.collection('products').doc(id).set(p,{merge:true});
-  else await db.collection('products').add(p);
-  toast('Content saved successfully.');newContent();showPage('products');
- }catch(e){alert(e.code?e.code+'\n'+e.message:e.message)}
+  const {data}=await db.auth.getSession();
+  if(data.session){
+   currentUser=data.session.user;
+   const {data:admin}=await db.from("app_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+   if(admin)await enterApp();
+  }
+ }catch(e){console.warn(e)}
 }
-function editContent(id){
- let p=items.find(x=>x.id===id);if(!p)return;
- $('editId').value=p.id;$('name').value=p.name||'';
- $('description').value=p.description||'';
- if(!categories.includes(p.category)){categories.push(p.category);updateCategories()}
- $('category').value=p.category;$('type').value=p.type;$('status').value=p.status;
- $('editorHeading').textContent='Edit Content';
- mediaChange();
- if(p.type==='youtube')$('youtube').value=p.data;
- else $('preview').innerHTML=p.type==='image'?`<img src="${safe(p.data)}">`:`<video src="${safe(p.data)}" controls></video>`;
- showPage('editor');
+async function enterApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("adminEmailLabel").textContent=currentUser.email||"Administrator";
+ await loadAll();
 }
-async function deleteContent(id){
- if(!confirm('Delete this content?'))return;
- await db.collection('products').doc(id).delete();toast('Content deleted.');
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ if(db)await db.auth.signOut();
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+});
+
+async function loadAll(){
+ if(!db)return;
+ document.body.classList.add("loading");
+ try{
+  const results=await Promise.all([
+   db.from("products").select("*").order("created_at",{ascending:false}),
+   db.from("projects").select("*").order("created_at",{ascending:false}),
+   db.from("quotations").select("*").order("created_at",{ascending:false}),
+   db.from("site_settings").select("*").eq("id",1).maybeSingle()
+  ]);
+  for(let i=0;i<results.length;i++)if(results[i].error)throw results[i].error;
+  products=results[0].data||[];
+  projects=results[1].data||[];
+  quotes=results[2].data||[];
+  settings=results[3].data||{};
+  renderAll();
+ }catch(err){
+  console.error(err);
+  toast("Could not load data: "+err.message);
+ }finally{document.body.classList.remove("loading")}
 }
-const SITE_FIELDS=[['heroImage','Hero Image'],['aboutImage','About Image'],['featureImage','Feature Image']];
-function renderSiteImages(){
- $('siteImages').innerHTML='';
- SITE_FIELDS.forEach(([key,label])=>{
-  const div=document.createElement('div');div.className='field';
-  div.innerHTML=`<label>${label}</label>`+
-   (site[key]?`<img class="site-img" src="${safe(site[key])}">`:'<p style="color:#8794a3;font-size:12px">Hakuna picha, mteja anaona default.</p>')+
-   `<input type="file" accept="image/*"><div style="height:8px"></div><button class="btn red">FUTA PICHA HII</button>`;
-  div.querySelector('input').onchange=async e=>{
-   const f=e.target.files[0];if(!f)return;toast('Ina-upload...');
-   try{const url=await uploadCloudinary(f);
-    await db.collection('settings').doc('site').set({[key]:url},{merge:true});
-    toast('Picha imebadilishwa.')}catch(err){alert(err.message)}};
-  div.querySelector('button').onclick=async()=>{
-   if(confirm('Futa picha hii kwa mteja?')){
-    await db.collection('settings').doc('site').set({[key]:''},{merge:true});
-    toast('Picha imefutwa.')}};
-  $('siteImages').appendChild(div);
+function renderAll(){
+ renderProducts();renderProjects();renderQuotes();renderOverview();fillSettings();
+ document.getElementById("statProducts").textContent=products.length;
+ document.getElementById("statProjects").textContent=projects.length;
+ document.getElementById("statQuotes").textContent=quotes.length;
+ document.getElementById("statPending").textContent=quotes.filter(q=>(q.status||"Pending")==="Pending").length;
+ document.getElementById("quoteNavCount").textContent=quotes.filter(q=>(q.status||"Pending")==="Pending").length||"";
+}
+
+/* FILE STORAGE */
+async function uploadFiles(files,bucket,folder){
+ const urls=[];
+ for(const file of Array.from(files||[])){
+  const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {error}=await db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||undefined});
+  if(error)throw error;
+  const {data}=db.storage.from(bucket).getPublicUrl(path);
+  urls.push(data.publicUrl);
+ }
+ return urls;
+}
+
+/* PRODUCTS */
+function renderProducts(){
+ const search=(document.getElementById("productSearch")?.value||"").toLowerCase();
+ const list=products.filter(p=>(p.name||"").toLowerCase().includes(search)||(p.category_name||"").toLowerCase().includes(search));
+ const body=document.getElementById("productsTable");
+ if(!list.length){body.innerHTML='<tr><td colspan="5" class="empty">No products found. Add your first product.</td></tr>';return;}
+ body.innerHTML=list.map(p=>{
+  const img=(p.image_urls||[])[0]||"";
+  return `<tr>
+   <td><div class="product-cell">${img?`<img class="thumb" src="${esc(img)}" alt="">`:'<div class="thumb"></div>'}<div><strong>${esc(p.name)}</strong><small>${bool(p.featured)?"★ Featured":"Product"}</small></div></div></td>
+   <td>${esc(p.category_name||"—")}</td>
+   <td>${p.model_url?'<span class="badge badge-blue">3D Available</span>':'<span style="color:#9aa6b5">No model</span>'}</td>
+   <td><span class="badge ${bool(p.active)?"badge-green":"badge-orange"}">${bool(p.active)?"Visible":"Hidden"}</span></td>
+   <td><div class="actions"><button class="btn btn-light btn-small" onclick="editProduct('${p.id}')">Edit</button><button class="btn btn-danger btn-small" onclick="deleteProduct('${p.id}')">Delete</button></div></td>
+  </tr>`;
+ }).join("");
+}
+function openProductModal(){
+ document.getElementById("productForm").reset();
+ document.getElementById("productId").value="";
+ document.getElementById("productModalTitle").textContent="Add Product";
+ document.getElementById("productActive").value="true";
+ openModal("productModal");
+}
+function editProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ document.getElementById("productId").value=p.id;
+ document.getElementById("productName").value=p.name||"";
+ document.getElementById("productCategory").value=p.category_name||"";
+ document.getElementById("productDescription").value=p.description||"";
+ document.getElementById("productSpecs").value=typeof p.specifications==="string"?p.specifications:JSON.stringify(p.specifications||{},null,2);
+ document.getElementById("productModel").value=p.model_url||"";
+ document.getElementById("productFeatured").value=String(bool(p.featured));
+ document.getElementById("productActive").value=String(bool(p.active));
+ document.getElementById("productModalTitle").textContent="Edit Product";
+ openModal("productModal");
+}
+document.getElementById("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=document.getElementById("productId").value;
+ const btn=e.submitter;btn.disabled=true;btn.textContent="Saving...";
+ try{
+  let old=products.find(p=>String(p.id)===String(id));
+  let imageUrls=old?.image_urls||[];
+  const files=document.getElementById("productImage").files;
+  if(files.length)imageUrls=[...imageUrls,...await uploadFiles(files,"product-assets","products")];
+  let specs={};
+  const raw=document.getElementById("productSpecs").value.trim();
+  if(raw){try{specs=JSON.parse(raw)}catch{specs={notes:raw}}}
+  const payload={
+   name:document.getElementById("productName").value.trim(),
+   category_name:document.getElementById("productCategory").value.trim(),
+   description:document.getElementById("productDescription").value.trim(),
+   specifications:specs,
+   image_urls:imageUrls,
+   model_url:document.getElementById("productModel").value.trim()||null,
+   featured:document.getElementById("productFeatured").value==="true",
+   active:document.getElementById("productActive").value==="true"
+  };
+  const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
+  if(result.error)throw result.error;
+  closeModal("productModal");toast("Product saved successfully.");await loadAll();
+ }catch(err){toast("Save failed: "+err.message)}
+ finally{btn.disabled=false;btn.textContent="Save Product"}
+});
+async function deleteProduct(id){
+ if(!confirm("Delete this product permanently?"))return;
+ const {error}=await db.from("products").delete().eq("id",id);
+ if(error)return toast(error.message);
+ toast("Product deleted.");await loadAll();
+}
+
+/* PROJECTS */
+function renderProjects(){
+ const search=(document.getElementById("projectSearch")?.value||"").toLowerCase();
+ const list=projects.filter(p=>(p.title||"").toLowerCase().includes(search)||(p.location||"").toLowerCase().includes(search));
+ const body=document.getElementById("projectsTable");
+ if(!list.length){body.innerHTML='<tr><td colspan="6" class="empty">No projects recorded yet.</td></tr>';return;}
+ body.innerHTML=list.map(p=>{
+  const img=(p.image_urls||[])[0]||"";
+  return `<tr><td><div class="product-cell">${img?`<img class="thumb" src="${esc(img)}">`:'<div class="thumb"></div>'}<strong>${esc(p.title)}</strong></div></td>
+   <td>${esc(p.location||"—")}</td><td>${esc(p.category||"—")}</td><td>${safeDate(p.completed_on)}</td>
+   <td><span class="badge ${bool(p.active)?"badge-green":"badge-orange"}">${bool(p.active)?"Visible":"Hidden"}</span></td>
+   <td><div class="actions"><button class="btn btn-light btn-small" onclick="editProject('${p.id}')">Edit</button><button class="btn btn-danger btn-small" onclick="deleteProject('${p.id}')">Delete</button></div></td></tr>`;
+ }).join("");
+}
+function openProjectModal(){
+ document.getElementById("projectForm").reset();
+ document.getElementById("projectId").value="";
+ document.getElementById("projectModalTitle").textContent="Add Project";
+ document.getElementById("projectActive").value="true";
+ openModal("projectModal");
+}
+function editProject(id){
+ const p=projects.find(x=>String(x.id)===String(id));if(!p)return;
+ document.getElementById("projectId").value=p.id;
+ document.getElementById("projectTitle").value=p.title||"";
+ document.getElementById("projectLocation").value=p.location||"";
+ document.getElementById("projectCategory").value=p.category||"";
+ document.getElementById("projectDate").value=p.completed_on||"";
+ document.getElementById("projectDescription").value=p.description||"";
+ document.getElementById("projectFeatured").value=String(bool(p.featured));
+ document.getElementById("projectActive").value=String(bool(p.active));
+ document.getElementById("projectModalTitle").textContent="Edit Project";
+ openModal("projectModal");
+}
+document.getElementById("projectForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=document.getElementById("projectId").value,btn=e.submitter;
+ btn.disabled=true;btn.textContent="Saving...";
+ try{
+  const old=projects.find(p=>String(p.id)===String(id));
+  let imageUrls=old?.image_urls||[];
+  const files=document.getElementById("projectImages").files;
+  if(files.length)imageUrls=[...imageUrls,...await uploadFiles(files,"project-assets","projects")];
+  const payload={
+   title:document.getElementById("projectTitle").value.trim(),
+   location:document.getElementById("projectLocation").value.trim(),
+   category:document.getElementById("projectCategory").value.trim(),
+   completed_on:document.getElementById("projectDate").value||null,
+   description:document.getElementById("projectDescription").value.trim(),
+   image_urls:imageUrls,
+   featured:document.getElementById("projectFeatured").value==="true",
+   active:document.getElementById("projectActive").value==="true"
+  };
+  const result=id?await db.from("projects").update(payload).eq("id",id):await db.from("projects").insert(payload);
+  if(result.error)throw result.error;
+  closeModal("projectModal");toast("Project saved successfully.");await loadAll();
+ }catch(err){toast("Save failed: "+err.message)}
+ finally{btn.disabled=false;btn.textContent="Save Project"}
+});
+async function deleteProject(id){
+ if(!confirm("Delete this project permanently?"))return;
+ const {error}=await db.from("projects").delete().eq("id",id);
+ if(error)return toast(error.message);
+ toast("Project deleted.");await loadAll();
+}
+
+/* QUOTATIONS */
+function renderQuotes(){
+ const search=(document.getElementById("quoteSearch")?.value||"").toLowerCase();
+ const filter=document.getElementById("quoteFilter")?.value||"";
+ const list=quotes.filter(q=>{
+  const match=[q.full_name,q.reference,q.phone,q.service].join(" ").toLowerCase().includes(search);
+  return match&&(!filter||(q.status||"Pending")===filter);
  });
+ const body=document.getElementById("quotesTable");
+ if(!list.length){body.innerHTML='<tr><td colspan="7" class="empty">No matching quotations.</td></tr>';return;}
+ body.innerHTML=list.map(q=>`<tr>
+  <td><strong>${esc(q.full_name||"Unknown")}</strong><br><small style="color:#8290a1">${esc(q.phone||"")}</small></td>
+  <td>${esc(q.reference||"—")}</td><td>${esc(q.service||"—")}</td>
+  <td>${q.width_mm||"—"} × ${q.height_mm||"—"} mm</td>
+  <td>${safeDate(q.created_at)}</td>
+  <td><span class="badge ${statusClass(q.status)}">${esc(q.status||"Pending")}</span></td>
+  <td><button class="btn btn-light btn-small" onclick="viewQuote('${q.id}')">View</button></td>
+ </tr>`).join("");
 }
-function loadSettings(){
- db.collection('settings').doc('site').onSnapshot(doc=>{
-  site=doc.exists?doc.data():{};
-  renderSiteImages();
-  $('setPhone').value=site.phone||'';$('setPhone2').value=site.phone2||'';
-  $('setWhatsapp').value=site.whatsapp||'255610100385';
-  $('setLocation').value=site.location||'Dar es Salaam, Tanzania';
- });
+function viewQuote(id){
+ const q=quotes.find(x=>String(x.id)===String(id));if(!q)return;
+ activeQuoteId=id;
+ const rows=[
+  ["Customer",q.full_name],["Company",q.company_name],["Phone",q.phone],["Email",q.email],
+  ["Service",q.service],["Dimensions",`${q.width_mm||"—"} × ${q.height_mm||"—"} mm`],
+  ["Thickness",q.thickness],["Quantity",q.quantity],["Location",q.location],
+  ["Reference",q.reference],["Date",safeDate(q.created_at)],["Message",q.message]
+ ];
+ document.getElementById("quoteDetails").innerHTML=rows.map(([k,v])=>`<div class="detail-box"><b>${esc(k)}:</b> ${esc(v||"—")}</div>`).join("");
+ const attachments=q.attachment_urls||[];
+ if(attachments.length){
+  document.getElementById("quoteDetails").innerHTML+=`<div class="detail-box"><b>Attachments:</b><br>${attachments.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">Open attachment ${i+1}</a>`).join("<br>")}</div>`;
+ }
+ document.getElementById("quoteStatus").value=q.status||"Pending";
+ const phone=String(q.phone||"").replace(/\D/g,"");
+ const wa=phone?`https://wa.me/${phone}?text=${encodeURIComponent("Hello "+(q.full_name||"")+", we have received your JAVA GLASS quotation request "+(q.reference||"")+". We are following up on your enquiry.")}`:"";
+ if(wa)document.getElementById("quoteDetails").innerHTML+=`<p><a class="btn btn-success" href="${wa}" target="_blank" rel="noopener">Contact customer on WhatsApp ↗</a></p>`;
+ openModal("quoteModal");
+}
+async function updateQuoteStatus(){
+ if(!activeQuoteId)return;
+ const status=document.getElementById("quoteStatus").value;
+ const {error}=await db.from("quotations").update({status}).eq("id",activeQuoteId);
+ if(error)return toast(error.message);
+ closeModal("quoteModal");toast("Quotation status updated.");await loadAll();
+}
+function renderOverview(){
+ const recent=quotes.slice(0,7),body=document.getElementById("recentQuotes");
+ body.innerHTML=recent.length?recent.map(q=>`<tr>
+  <td><strong>${esc(q.full_name||"Unknown")}</strong><br><small style="color:#8290a1">${esc(q.phone||"")}</small></td>
+  <td>${esc(q.service||"—")}</td><td>${esc(q.reference||"—")}</td><td>${safeDate(q.created_at)}</td>
+  <td><span class="badge ${statusClass(q.status)}">${esc(q.status||"Pending")}</span></td>
+  <td><button class="btn btn-light btn-small" onclick="viewQuote('${q.id}')">View</button></td></tr>`).join(""):'<tr><td colspan="6" class="empty">No quotations received yet.</td></tr>';
+ makeCharts();
+}
+function makeCharts(){
+ const months=[];
+ const now=new Date();
+ for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleString("en",{month:"short"}),year:d.getFullYear(),month:d.getMonth(),count:0})}
+ quotes.forEach(q=>{const d=new Date(q.created_at);const m=months.find(x=>x.year===d.getFullYear()&&x.month===d.getMonth());if(m)m.count++});
+ const statuses=["Pending","Contacted","Processing","Completed","Cancelled"];
+ const values=statuses.map(s=>quotes.filter(q=>(q.status||"Pending")===s).length);
+ const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:9,font:{size:10}}}}};
+ if(overviewChart)overviewChart.destroy();
+ overviewChart=new Chart(document.getElementById("overviewChart"),{type:"bar",data:{labels:months.map(m=>m.label),datasets:[{label:"Quotations",data:months.map(m=>m.count),backgroundColor:"#1769ff",borderRadius:6}]},options:{...common,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ if(statusChart)statusChart.destroy();
+ statusChart=new Chart(document.getElementById("statusChart"),{type:"doughnut",data:{labels:statuses,datasets:[{data:values,backgroundColor:["#f59e0b","#1769ff","#20c5e8","#10a875","#e5484d"],borderWidth:0}]},options:{...common,cutout:"68%"}});
+}
+function renderAnalytics(){
+ document.getElementById("analyticsTotal").textContent=quotes.length;
+ const completed=quotes.filter(q=>q.status==="Completed").length;
+ document.getElementById("analyticsCompleted").textContent=completed;
+ document.getElementById("analyticsRate").textContent=quotes.length?Math.round(completed/quotes.length*100)+"%":"0%";
+ document.getElementById("analyticsEvents").textContent="—";
+ const months=[];
+ const now=new Date();
+ for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleString("en",{month:"short"}),year:d.getFullYear(),month:d.getMonth(),count:0})}
+ quotes.forEach(q=>{const d=new Date(q.created_at);const m=months.find(x=>x.year===d.getFullYear()&&x.month===d.getMonth());if(m)m.count++});
+ if(analyticsChart)analyticsChart.destroy();
+ analyticsChart=new Chart(document.getElementById("analyticsChart"),{type:"line",data:{labels:months.map(m=>m.label),datasets:[{label:"Requests",data:months.map(m=>m.count),borderColor:"#1769ff",backgroundColor:"#1769ff20",fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ const labels=["Pending","Contacted","Processing","Completed","Cancelled"];
+ if(analyticsStatusChart)analyticsStatusChart.destroy();
+ analyticsStatusChart=new Chart(document.getElementById("analyticsStatusChart"),{type:"doughnut",data:{labels,datasets:[{data:labels.map(s=>quotes.filter(q=>(q.status||"Pending")===s).length),backgroundColor:["#f59e0b","#1769ff","#20c5e8","#10a875","#e5484d"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"65%",plugins:{legend:{position:"bottom"}}}});
+}
+
+/* SETTINGS */
+function previewLogo(input){
+ const file=input.files?.[0];if(!file)return;
+ document.getElementById("logoPreview").src=URL.createObjectURL(file);
+}
+function fillSettings(){
+ document.getElementById("settingName").value=settings.company_name||"JAVA GLASS";
+ document.getElementById("settingTagline").value=settings.tagline||"PURE GLASS SOLUTIONS";
+ document.getElementById("settingPhone").value=settings.phone||"";
+ document.getElementById("settingWhatsapp").value=settings.whatsapp||"";
+ document.getElementById("settingEmail").value=settings.email||"";
+ document.getElementById("settingAddress").value=settings.address||"";
+ document.getElementById("settingInstagram").value=settings.instagram||"";
+ document.getElementById("settingFacebook").value=settings.facebook||"";
+ if(settings.logo_url)document.getElementById("logoPreview").src=settings.logo_url;
 }
 async function saveSettings(){
- await db.collection('settings').doc('site').set({
-  phone:$('setPhone').value.trim(),phone2:$('setPhone2').value.trim(),
-  whatsapp:$('setWhatsapp').value.trim(),location:$('setLocation').value.trim()
- },{merge:true});
- toast('Contacts zimesave-iwa.');
+ try{
+  let logoUrl=settings.logo_url||null;
+  const file=document.getElementById("logoFile").files?.[0];
+  if(file){
+   const urls=await uploadFiles([file],"brand-assets","brand");
+   logoUrl=urls[0];
+  }
+  const payload={
+   id:1,
+   company_name:document.getElementById("settingName").value.trim(),
+   tagline:document.getElementById("settingTagline").value.trim(),
+   logo_url:logoUrl,
+   phone:document.getElementById("settingPhone").value.trim(),
+   whatsapp:document.getElementById("settingWhatsapp").value.trim(),
+   email:document.getElementById("settingEmail").value.trim(),
+   address:document.getElementById("settingAddress").value.trim(),
+   instagram:document.getElementById("settingInstagram").value.trim(),
+   facebook:document.getElementById("settingFacebook").value.trim()
+  };
+  const {error}=await db.from("site_settings").upsert(payload,{onConflict:"id"});
+  if(error)throw error;
+  settings=payload;toast("Website settings saved.");
+ }catch(err){toast("Settings failed: "+err.message)}
 }
-function toast(t){
- let el=$('toast');el.textContent=t;el.style.display='block';
- setTimeout(()=>el.style.display='none',2800);
+
+/* CSV EXPORT */
+function exportQuotes(){
+ if(!quotes.length)return toast("There are no quotations to export.");
+ const cols=["reference","full_name","company_name","phone","email","service","width_mm","height_mm","thickness","quantity","location","message","status","created_at"];
+ const csv=[cols.join(","),...quotes.map(q=>cols.map(k=>'"'+String(q[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="JAVA-GLASS-quotations.csv";a.click();URL.revokeObjectURL(url);
 }
-updateCategories();
+
+/* START */
+checkSession();
 </script>
 </body>
 </html>
